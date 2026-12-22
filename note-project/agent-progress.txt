@@ -1,0 +1,5 @@
+2026-12-22 - Export getDb() from lib/db.ts - NOT DONE (unverified, uncommitted)
+- Written: getDb() in lib/db.ts, used by query/get/run; db export kept; tests in lib/db.test.ts.
+- Not run: npm test, lint, build. The sandbox hides ~/.nvm (node/npm).
+- Not committed: the sandbox hides the parent folder's .git.
+- Next: once both are readable, run the checks, set passes=true in prd.json, commit.

@@ -75,18 +75,21 @@ if (!g._db) {
   `);
 }
 
-const db = g._db!;
+/** Returns the one shared connection, which survives hot reloads. */
+export function getDb(): InstanceType<typeof Database> {
+  return g._db!;
+}
 
-export { db };
+export const db = getDb();
 
 export function query<T>(sql: string, params: unknown[] = []): T[] {
-  return db.prepare(sql).all(...params) as T[];
+  return getDb().prepare(sql).all(...params) as T[];
 }
 
 export function get<T>(sql: string, params: unknown[] = []): T | undefined {
-  return db.prepare(sql).get(...params) as T | undefined;
+  return getDb().prepare(sql).get(...params) as T | undefined;
 }
 
 export function run(sql: string, params: unknown[] = []): void {
-  db.prepare(sql).run(...params);
+  getDb().prepare(sql).run(...params);
 }
