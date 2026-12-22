@@ -6,6 +6,7 @@
 - Iteration 3: node/npm and ../.git still hidden. No code changed, no new task started.
 - Iteration 4: same, checked again. No code changed, no new task started.
 - Iteration 5: same, checked again. No code changed, no new task started.
+- Iteration 6: same, checked again. No code changed, no new task started.
 - Agents cannot commit either: the sandbox hides the parent folder's .git.
 - Needs the user: give the sandbox read access to ~/.nvm and read/write access to ../.git.
 - Next: once both work, run the checks, set passes=true in prd.json, commit.
