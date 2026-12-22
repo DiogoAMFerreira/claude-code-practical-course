@@ -1,4 +1,4 @@
-import { get, query } from "./db";
+import { get, query, run } from "./db";
 
 export type Note = {
   id: string;
@@ -33,6 +33,30 @@ function rowToNote(row: NoteRow): Note {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+/** Stores a new private note. The caller validates the title and content. */
+export function createNote(
+  userId: string,
+  { title, contentJson }: Pick<Note, "title" | "contentJson">
+): Note {
+  const now = new Date().toISOString();
+  const note: Note = {
+    id: crypto.randomUUID(),
+    userId,
+    title,
+    contentJson,
+    isPublic: false,
+    publicSlug: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  run(
+    `INSERT INTO notes (id, user_id, title, content_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [note.id, userId, title, contentJson, now, now]
+  );
+  return note;
 }
 
 export function getNotesByUser(userId: string): Note[] {

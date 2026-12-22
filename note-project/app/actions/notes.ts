@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { run, get } from "@/lib/db";
 import { DEFAULT_TITLE, validateContentJson, validateTitle } from "@/lib/note-validation";
+import * as notes from "@/lib/notes";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -19,20 +20,17 @@ export async function createNote(
   const validContent = validateContentJson(contentJson);
   if ("error" in validContent) return validContent;
 
-  const id = crypto.randomUUID();
-  const now = new Date().toISOString();
-
+  let note: notes.Note;
   try {
-    run(
-      `INSERT INTO notes (id, user_id, title, content_json, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, session.user.id, validTitle.value, validContent.value, now, now]
-    );
+    note = notes.createNote(session.user.id, {
+      title: validTitle.value,
+      contentJson: validContent.value,
+    });
   } catch {
     return { error: "Failed to create note" };
   }
 
-  redirect(`/notes/${id}`);
+  redirect(`/notes/${note.id}`);
 }
 
 export async function updateNote(

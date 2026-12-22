@@ -1,8 +1,30 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { insertNote, resetDb } from "@/test/db";
-import { getNoteById, getNoteByPublicSlug, getNotesByUser } from "./notes";
+import { createNote, getNoteById, getNoteByPublicSlug, getNotesByUser } from "./notes";
 
 beforeEach(resetDb);
+
+describe("createNote", () => {
+  const data = { title: "Title", contentJson: '{"type":"doc","content":[]}' };
+
+  it("returns the new private note exactly as it is stored", () => {
+    const note = createNote("alice", data);
+
+    expect(note).toMatchObject({ ...data, userId: "alice", isPublic: false, publicSlug: null });
+    expect(new Date(note.createdAt).toISOString()).toBe(note.createdAt);
+    expect(note.updatedAt).toBe(note.createdAt);
+    expect(getNoteById("alice", note.id)).toEqual(note);
+  });
+
+  it("gives each note its own id and only the owner access", () => {
+    const first = createNote("alice", data);
+    const second = createNote("alice", data);
+
+    expect(first.id).not.toBe(second.id);
+    expect(getNotesByUser("alice")).toHaveLength(2);
+    expect(getNoteById("bob", first.id)).toBeNull();
+  });
+});
 
 describe("getNotesByUser", () => {
   it("returns only the user's notes, most recently updated first", () => {
