@@ -1,11 +1,10 @@
-2026-12-22 - Export getDb() from lib/db.ts - NOT DONE (unverified)
-- Written: getDb() in lib/db.ts, used by query/get/run; db export kept; tests in lib/db.test.ts.
-- Code is in WIP commit 1d532a2 (made by ralph.sh, not verified).
-- Not run: npm test, lint, build. The sandbox hides ~/.nvm (node/npm).
-- Iteration 2: re-read the code, looks complete. Same blocker, so no new task was started.
-- Iterations 3-10: node/npm and ../.git still hidden. No code changed, no new task started.
-- Agents cannot commit either: the sandbox hides the parent folder's .git.
-- Needs the user, in sandbox.filesystem of ~/.claude/settings.json (untested suggestion):
-  allowRead ~/.nvm and ~/Code/Courses/ClaudeCode; allowWrite ~/Code/Courses/ClaudeCode/.git.
-  Allow the whole parent folder: with only .git, git may still stop at the mount boundary.
-- Next: once both work, run the checks, set passes=true in prd.json, commit.
+2026-12-22 - Export getDb() from lib/db.ts - DONE
+- getDb() in lib/db.ts, used by query/get/run; db export kept for lib/auth.ts; tests in lib/db.test.ts.
+- Code was already in WIP commit 1d532a2; this run verified it without code changes.
+- npm test (128 passed), lint (0 errors, 1 warning in generated coverage/) and build pass.
+- No test:e2e script yet (Playwright setup task is open).
+- Sandbox: node/npm now work. .git is still hidden; ralph.sh commits, so this is no blocker.
+- The build warns that the better-auth base URL is not set; there is a separate task for it.
+- The first 18 tasks in prd.json (before getDb) look largely built already, but are still
+  passes=false. Not audited; verify each against its steps before marking it.
+- Next: move note creation SQL into lib/notes.ts (createNote), then update, delete and sharing.

@@ -161,7 +161,7 @@
       "Add a unit test that getDb() always returns the same connection",
       "Verify npm test, npm run lint and npm run build pass"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "database",
