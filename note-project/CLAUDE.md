@@ -36,4 +36,5 @@ This is a Next.js 16 app using the App Router (`app/` directory), React 19, Type
 Copy `.env.example` to `.env.local` before running:
 
 - `BETTER_AUTH_SECRET` — must be 32+ characters
+- `BETTER_AUTH_URL` — public origin of the app without a path (`http://localhost:3000`); must match the host and port you open, or login fails
 - `DB_PATH` — path to SQLite database file (e.g., `data/app.db`)

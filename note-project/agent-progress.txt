@@ -72,3 +72,16 @@
 - Tip: in the sandbox, start the server and curl it in one command (curl --noproxy '*'), and use
   mktemp -d for logs, since $TMPDIR is shared.
 - Next: better-auth base URL (BETTER_AUTH_URL), then GET /api/notes.
+
+2026-12-22 - Configure the better-auth base URL - DONE
+- Added BETTER_AUTH_URL to .env.example and the CLAUDE.md setup section. No code change: better-auth
+  reads the variable itself (config baseURL > BETTER_AUTH_URL > inferred from the request).
+- Checked with curl on a production build with temporary databases: sign up, login, logout and a wrong
+  password work with and without the variable; the base URL warning only appears when it is not set.
+- With the variable set, open the app on that exact host and port. For another port (e.g. the Playwright
+  setup), start the server with a matching BETTER_AUTH_URL.
+- The local .env does not have the variable yet, so npm run build still warns here; the user should add it.
+- .gitignore has .env*, so .env.example is only committed if it is already tracked (not checked).
+- npm test (149 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check.
+- Next: GET /api/notes, then POST /api/notes.
