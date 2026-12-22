@@ -85,3 +85,12 @@
 - npm test (149 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
 - No UI change, so no Playwright check.
 - Next: GET /api/notes, then POST /api/notes.
+
+2026-12-22 - Add GET /api/notes - DONE
+- app/api/notes/route.ts returns getNotesByUser() as is; 401 {"error":"Not logged in"} when logged out,
+  500 {"error":"Failed to load notes"} on a database error. Use the same { error } shape in other routes.
+- Tests in app/api/notes/route.test.ts call GET() directly, with the same mocks as the action tests.
+- npm test (153 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check. Checked 401, empty list and one note with curl on a production
+  build with a temporary database.
+- Next: POST /api/notes (same file; validateTitle/validateContentJson in lib/note-validation.ts).
