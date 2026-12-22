@@ -312,3 +312,16 @@
   width instead (taken before the gap was added).
 - All failed request tasks are done.
 - Next: the error page, then the not found page.
+
+2026-12-22 - Add an error page - DONE
+- app/error.tsx shows "Something went wrong" and a "Try again" button. It never renders the error itself.
+- The button calls router.refresh() and reset() in one transition: reset() alone does not load failed
+  server components again. Next.js 16.1.1 has no retry prop for this.
+- It does not cover errors in app/layout.tsx itself (that would need app/global-error.tsx).
+- npm test (242 passed), lint (0 problems), build (run by test:e2e) and test:e2e (13 passed) pass.
+- Playwright MCP cannot reach a server in the sandbox. Checked with a temporary E2E spec and a screenshot at
+  375px instead (both deleted): status 500 without the SQLite message, retry while still broken, and recovery
+  after a direct load and a client navigation. It renamed the notes table, so it must run on its own.
+- Tip: to run one spec, use npm run test:e2e -- e2e/name.spec.ts; plain npx playwright test does not find the
+  browser. Run it in parallel with lint and npm test.
+- Next: the not found page, then the header and loading state tasks.
