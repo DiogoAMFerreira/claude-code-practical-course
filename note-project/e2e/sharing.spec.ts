@@ -64,3 +64,36 @@ test("shares a note publicly until sharing is disabled", async ({ page, browser 
 
   await visitorContext.close();
 });
+
+test("recovers from a failed sharing request and still redirects without a session", async ({
+  page,
+  context,
+}) => {
+  const toggle = page.getByRole("switch", { name: "Public sharing" });
+  // Next.js has its own, empty alert element on every page.
+  const error = page.getByRole("alert").filter({ hasText: "Could not update sharing" });
+
+  await signUp(page, newUser());
+  await createNote(page, "Offline note", "Written on a train");
+
+  await test.step("show an error when offline", async () => {
+    await context.setOffline(true);
+    await toggle.click();
+    await expect(error).toBeVisible();
+    await expect(toggle).toBeEnabled();
+    await expect(toggle).not.toBeChecked();
+  });
+
+  await test.step("retry when online again", async () => {
+    await context.setOffline(false);
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(error).toHaveCount(0);
+  });
+
+  await test.step("redirect to the login page when the session is gone", async () => {
+    await context.clearCookies();
+    await toggle.click();
+    await expect(page).toHaveURL("/authenticate");
+  });
+});

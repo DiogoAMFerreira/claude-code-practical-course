@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { toggleNoteSharing } from "@/app/actions/notes";
 
 interface ShareToggleProps {
@@ -19,13 +20,20 @@ export default function ShareToggle({ noteId, initialIsPublic, initialSlug }: Sh
   async function handleToggle() {
     setPending(true);
     setError("");
-    const result = await toggleNoteSharing(noteId, !isPublic);
-    setPending(false);
-    if ("error" in result) {
-      setError(result.error);
-    } else {
-      setIsPublic(result.isPublic);
-      setSlug(result.publicSlug);
+    try {
+      const result = await toggleNoteSharing(noteId, !isPublic);
+      if ("error" in result) {
+        setError(result.error);
+      } else {
+        setIsPublic(result.isPublic);
+        setSlug(result.publicSlug);
+      }
+    } catch (err) {
+      // A redirect from the server action also rejects the call; Next.js has to handle it.
+      unstable_rethrow(err);
+      setError("Could not update sharing. Check your connection and try again.");
+    } finally {
+      setPending(false);
     }
   }
 
@@ -84,7 +92,11 @@ export default function ShareToggle({ noteId, initialIsPublic, initialSlug }: Sh
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

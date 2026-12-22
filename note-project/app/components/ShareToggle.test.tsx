@@ -48,6 +48,25 @@ describe("ShareToggle", () => {
     expect(toggle()).toBeEnabled();
   });
 
+  it("shows an error and can be retried when the request fails", async () => {
+    const user = userEvent.setup();
+    vi.mocked(toggleNoteSharing)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce({ isPublic: true, publicSlug: "abc" });
+    render(<ShareToggle noteId="n1" initialIsPublic={false} initialSlug={null} />);
+
+    await user.click(toggle());
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not update sharing");
+    expect(toggle()).not.toBeChecked();
+    expect(toggle()).toBeEnabled();
+
+    await user.click(toggle());
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(toggle()).toBeChecked();
+  });
+
   it("copies the public URL", async () => {
     const user = userEvent.setup();
     render(<ShareToggle noteId="n1" initialIsPublic initialSlug="abc" />);

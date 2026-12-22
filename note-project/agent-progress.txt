@@ -248,3 +248,15 @@
   warning, cancel keeps the stored content, saving repairs the note, no console errors.
 - Tip: save screenshots inside the project folder, then they can be viewed. Delete them afterwards.
 - Next: the failed request tasks (ShareToggle, DeleteNoteButton, note forms, AuthForm, logout).
+
+2026-12-22 - Recover from failed requests in ShareToggle - DONE
+- ShareToggle catches a rejected toggleNoteSharing call, shows an error (role="alert") and enables the
+  switch again.
+- A redirect() in a server action also rejects the call in the client. Call unstable_rethrow(err) from
+  next/navigation first in the catch block; Next.js then does the redirect. Do the same in
+  DeleteNoteButton and the note forms.
+- New E2E test in e2e/sharing.spec.ts: offline error, retry, and redirect to /authenticate without a
+  session. Next.js has its own empty role="alert" element, so filter alerts by text in E2E tests.
+- npm test (230 passed), lint (0 problems), build (run by test:e2e) and test:e2e (9 passed) pass.
+- Playwright MCP cannot reach a server in the sandbox; checked with the E2E test and a screenshot instead.
+- Next: failed clipboard access in ShareToggle, then DeleteNoteButton, note forms, AuthForm and logout.
