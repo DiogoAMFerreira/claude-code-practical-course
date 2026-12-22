@@ -300,3 +300,15 @@
 - npm test (237 passed), lint (0 problems), build (run by test:e2e) and test:e2e (12 passed) pass.
 - Playwright MCP cannot reach a server in the sandbox; checked with the E2E test and a screenshot instead.
 - Next: failed logout, then the error page and the not found page.
+
+2026-12-22 - Handle failed logout - DONE
+- LogoutButton stays on the page and shows an error (role="alert") when signOut returns { error } or rejects.
+  The button is disabled while signing out and until the login page is shown.
+- The error is shown next to the button in the header; Header got a gap so it does not touch the app name.
+- New E2E test in e2e/auth.spec.ts: offline error, server error (mocked with page.route), still logged in
+  after a reload, then a successful logout.
+- npm test (240 passed), lint (0 problems), build (run by test:e2e) and test:e2e (13 passed) pass.
+- Playwright MCP cannot reach a server in the sandbox; checked with the E2E test and a screenshot at 375px
+  width instead (taken before the gap was added).
+- All failed request tasks are done.
+- Next: the error page, then the not found page.

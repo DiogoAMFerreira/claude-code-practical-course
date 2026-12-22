@@ -68,6 +68,28 @@ test("recovers from failed sign up and login requests", async ({ page, context }
   await expectDashboard(page);
 });
 
+test("stays logged in when logout fails", async ({ page, context }) => {
+  await signUp(page, newUser());
+  const logoutButton = page.getByRole("button", { name: "Logout" });
+  const error = page.getByText("Could not log out.");
+
+  await context.setOffline(true);
+  await logoutButton.click();
+  await expect(error).toBeVisible();
+  await expect(logoutButton).toBeEnabled();
+  await context.setOffline(false);
+
+  await page.route("**/api/auth/sign-out", (route) => route.fulfill({ status: 500, json: {} }));
+  await logoutButton.click();
+  await expect(error).toBeVisible();
+  await page.unroute("**/api/auth/sign-out");
+  await page.reload();
+  await expectDashboard(page);
+
+  await logOut(page);
+  await expectLoggedOut(page);
+});
+
 test("redirects logged-out users from the dashboard", async ({ page }) => {
   await expectLoggedOut(page);
 });
