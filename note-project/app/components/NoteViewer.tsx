@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 
 interface TipTapMark {
   type: string;
+  attrs?: Record<string, unknown>;
 }
 
 interface TipTapNode {
@@ -16,13 +17,38 @@ interface NoteViewerProps {
   contentJson: string;
 }
 
+// Note JSON is user-controlled, so only allow known-safe link protocols.
+function getSafeHref(href: unknown): string | null {
+  if (typeof href !== "string") return null;
+  try {
+    return ["http:", "https:", "mailto:", "tel:"].includes(new URL(href).protocol) ? href : null;
+  } catch {
+    return null;
+  }
+}
+
 function renderText(node: TipTapNode): ReactNode {
   let el: ReactNode = node.text ?? "";
   if (node.marks) {
     for (const mark of node.marks) {
       if (mark.type === "bold") el = <strong className="font-semibold">{el}</strong>;
       else if (mark.type === "italic") el = <em>{el}</em>;
-      else if (mark.type === "code")
+      else if (mark.type === "strike") el = <s>{el}</s>;
+      else if (mark.type === "underline") el = <u>{el}</u>;
+      else if (mark.type === "link") {
+        const href = getSafeHref(mark.attrs?.href);
+        if (href)
+          el = (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="text-blue-600 dark:text-blue-400 underline"
+            >
+              {el}
+            </a>
+          );
+      } else if (mark.type === "code")
         el = (
           <code className="bg-neutral-100 dark:bg-neutral-800 text-rose-600 dark:text-rose-400 rounded px-1 py-0.5 text-sm font-mono">
             {el}
@@ -78,6 +104,30 @@ function renderNode(node: TipTapNode, index: number): ReactNode {
           {node.content?.map((n, i) => renderNode(n, i))}
         </ul>
       );
+
+    case "orderedList":
+      return (
+        <ol
+          key={index}
+          start={(node.attrs?.start as number) ?? 1}
+          className="list-decimal pl-6 mb-4 space-y-1 text-neutral-800 dark:text-neutral-200"
+        >
+          {node.content?.map((n, i) => renderNode(n, i))}
+        </ol>
+      );
+
+    case "blockquote":
+      return (
+        <blockquote
+          key={index}
+          className="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 mb-4 italic"
+        >
+          {node.content?.map((n, i) => renderNode(n, i))}
+        </blockquote>
+      );
+
+    case "hardBreak":
+      return <br key={index} />;
 
     case "listItem":
       return <li key={index}>{node.content?.map((n, i) => renderNode(n, i))}</li>;

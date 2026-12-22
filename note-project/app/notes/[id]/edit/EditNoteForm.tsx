@@ -3,7 +3,7 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { updateNote } from "@/app/actions/notes";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import EditorToolbar from "@/app/components/EditorToolbar";
 import Link from "next/link";
 
@@ -20,6 +20,7 @@ export default function EditNoteForm({
 }: EditNoteFormProps) {
   const [title, setTitle] = useState(initialTitle);
   const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
 
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } })],
@@ -27,12 +28,14 @@ export default function EditNoteForm({
     immediatelyRender: false,
   });
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     const contentJson = JSON.stringify(editor?.getJSON() ?? { type: "doc", content: [] });
-    const result = await updateNote(noteId, title, contentJson);
-    if (result?.error) setError(result.error);
+    startTransition(async () => {
+      const result = await updateNote(noteId, title, contentJson);
+      if (result?.error) setError(result.error);
+    });
   }
 
   return (
@@ -65,9 +68,10 @@ export default function EditNoteForm({
         </Link>
         <button
           type="submit"
-          className="px-5 py-2 text-sm font-medium text-white bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 rounded-md hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+          disabled={pending}
+          className="disabled:opacity-50 px-5 py-2 text-sm font-medium text-white bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 rounded-md hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
         >
-          Save Changes
+          {pending ? "Saving…" : "Save Changes"}
         </button>
       </div>
     </form>

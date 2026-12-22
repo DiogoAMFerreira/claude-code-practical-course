@@ -43,6 +43,7 @@ export default async function DashboardPage() {
                     {note.title}
                   </span>
                   <span className="text-xs text-neutral-400 dark:text-neutral-500 ml-4 shrink-0">
+                    {note.isPublic && "Shared · "}
                     {new Date(note.updatedAt).toLocaleDateString()}
                   </span>
                 </Link>

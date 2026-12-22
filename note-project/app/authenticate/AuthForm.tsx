@@ -47,7 +47,7 @@ export default function AuthForm({ isSignUp }: AuthFormProps) {
           </p>
         </header>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {isSignUp && (
             <div className="space-y-1">
               <label
@@ -99,6 +99,7 @@ export default function AuthForm({ isSignUp }: AuthFormProps) {
             <input
               id="password"
               type="password"
+              minLength={isSignUp ? 8 : undefined}
               autoComplete={isSignUp ? "new-password" : "current-password"}
               required
               value={password}

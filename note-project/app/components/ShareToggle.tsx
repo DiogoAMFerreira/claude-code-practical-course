@@ -47,6 +47,7 @@ export default function ShareToggle({ noteId, initialIsPublic, initialSlug }: Sh
         <button
           type="button"
           role="switch"
+          aria-label="Public sharing"
           aria-checked={isPublic}
           disabled={pending}
           onClick={handleToggle}
@@ -69,6 +70,7 @@ export default function ShareToggle({ noteId, initialIsPublic, initialSlug }: Sh
         <div className="flex items-center gap-2 mt-1">
           <input
             readOnly
+            aria-label="Public URL"
             value={publicUrl}
             className="flex-1 px-3 py-1.5 text-xs bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-md text-neutral-600 dark:text-neutral-400 font-mono truncate"
           />

@@ -12,8 +12,7 @@ export async function createNote(
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/authenticate");
 
-  const trimmedTitle = title.trim();
-  if (!trimmedTitle) return { error: "Title is required" };
+  const trimmedTitle = title.trim() || "Untitled note";
   if (trimmedTitle.length > 255) return { error: "Title must be 255 characters or fewer" };
 
   let parsed: unknown;
