@@ -1,5 +1,8 @@
-2026-12-22 - Export getDb() from lib/db.ts - NOT DONE (unverified, uncommitted)
+2026-12-22 - Export getDb() from lib/db.ts - NOT DONE (unverified)
 - Written: getDb() in lib/db.ts, used by query/get/run; db export kept; tests in lib/db.test.ts.
+- Code is in WIP commit 1d532a2 (made by ralph.sh, not verified).
 - Not run: npm test, lint, build. The sandbox hides ~/.nvm (node/npm).
-- Not committed: the sandbox hides the parent folder's .git.
-- Next: once both are readable, run the checks, set passes=true in prd.json, commit.
+- Iteration 2: re-read the code, looks complete. Same blocker, so no new task was started.
+- Agents cannot commit either: the sandbox hides the parent folder's .git.
+- Needs the user: give the sandbox read access to ~/.nvm and read/write access to ../.git.
+- Next: once both work, run the checks, set passes=true in prd.json, commit.
