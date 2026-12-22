@@ -36,6 +36,7 @@ describe("EditorToolbar", () => {
     ["Heading 2", "h2"],
     ["Heading 3", "h3"],
     ["Bullet List", "ul li"],
+    ["Numbered List", "ol li"],
     ["Code Block", "pre code"],
   ])("%s toggles its format and pressed state", async (name, selector) => {
     const user = userEvent.setup();
