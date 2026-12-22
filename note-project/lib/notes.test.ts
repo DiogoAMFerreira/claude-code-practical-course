@@ -147,6 +147,16 @@ describe("getNotesByUser", () => {
     expect(getNotesByUser("alice").map((n) => n.id)).toEqual(["new", "old"]);
   });
 
+  it("returns only the summary fields, without the content", () => {
+    insertNote({ id: "n1", title: "Shared", isPublic: true, slug: "slug" });
+    insertNote({ id: "n2", title: "Private", updatedAt: "2024-01-01T00:00:00.000Z" });
+
+    expect(getNotesByUser("alice")).toEqual([
+      { id: "n1", title: "Shared", isPublic: true, updatedAt: "2025-01-01T00:00:00.000Z" },
+      { id: "n2", title: "Private", isPublic: false, updatedAt: "2024-01-01T00:00:00.000Z" },
+    ]);
+  });
+
   it("returns an empty list when there are no notes", () => {
     expect(getNotesByUser("alice")).toEqual([]);
   });

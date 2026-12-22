@@ -12,6 +12,9 @@ export type Note = {
   updatedAt: string;
 };
 
+/** The fields shown in note lists, without the possibly large content. */
+export type NoteSummary = Pick<Note, "id" | "title" | "isPublic" | "updatedAt">;
+
 type NoteRow = {
   id: string;
   user_id: string;
@@ -107,11 +110,18 @@ export function deleteNote(userId: string, noteId: string): boolean {
   return run("DELETE FROM notes WHERE id = ? AND user_id = ?", [noteId, userId]) > 0;
 }
 
-export function getNotesByUser(userId: string): Note[] {
-  const rows = query<NoteRow>("SELECT * FROM notes WHERE user_id = ? ORDER BY updated_at DESC", [
-    userId,
-  ]);
-  return rows.map(rowToNote);
+export function getNotesByUser(userId: string): NoteSummary[] {
+  const rows = query<Pick<NoteRow, "id" | "title" | "is_public" | "updated_at">>(
+    `SELECT id, title, is_public, updated_at FROM notes
+     WHERE user_id = ? ORDER BY updated_at DESC`,
+    [userId]
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    isPublic: row.is_public === 1,
+    updatedAt: row.updated_at,
+  }));
 }
 
 export function getNoteById(userId: string, noteId: string): Note | null {

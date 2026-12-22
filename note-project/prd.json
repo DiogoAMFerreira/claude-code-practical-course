@@ -235,7 +235,7 @@
       "Keep the dashboard output unchanged and update affected tests",
       "Verify npm test, npm run lint and npm run build pass"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "auth",

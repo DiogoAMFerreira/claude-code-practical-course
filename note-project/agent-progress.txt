@@ -52,3 +52,12 @@
 - No UI change, so no Playwright check.
 - Next: NoteSummary for getNotesByUser (many tests use getNotesByUser to read full notes), then
   getCurrentUser() in lib/session.ts, then the API routes.
+
+2026-12-22 - Stop loading note content for the dashboard list - DONE
+- getNotesByUser in lib/notes.ts selects only id, title, is_public and updated_at and returns
+  NoteSummary[]; GET /api/notes can return it as is.
+- Tests that need the full note now use getNoteById. app/dashboard/page.tsx is unchanged.
+- npm test (147 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check; the dashboard tests in app/pages.test.tsx pass unmodified.
+- Tip: npm test, lint and build are independent; run them in parallel to save time.
+- Next: getCurrentUser() in lib/session.ts, then the API routes.

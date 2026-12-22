@@ -38,11 +38,12 @@ describe("when logged out", () => {
     ["deleteNote", () => deleteNote("n1")],
   ])("%s redirects to login and changes nothing", async (_name, action) => {
     insertNote({ id: "n1" });
-    const before = getNotesByUser("alice");
+    const before = getNoteById("alice", "n1");
     getSession.mockResolvedValue(null);
 
     await expect(action()).rejects.toThrow("REDIRECT /authenticate");
-    expect(getNotesByUser("alice")).toEqual(before);
+    expect(getNotesByUser("alice")).toHaveLength(1);
+    expect(getNoteById("alice", "n1")).toEqual(before);
   });
 });
 
@@ -50,9 +51,10 @@ describe("createNote", () => {
   it("stores a private note for the current user and redirects to it", async () => {
     const error = await createNote("  My note ", DOC).catch((e: Error) => e);
 
-    const [note] = getNotesByUser("alice");
+    const [{ id }] = getNotesByUser("alice");
+    const note = getNoteById("alice", id);
     expect(note).toMatchObject({ title: "My note", contentJson: DOC, isPublic: false });
-    expect((error as Error).message).toBe(`REDIRECT /notes/${note.id}`);
+    expect((error as Error).message).toBe(`REDIRECT /notes/${id}`);
   });
 
   it("falls back to the default title", async () => {
