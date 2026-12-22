@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/json-body";
 import {
   DEFAULT_CONTENT_JSON,
   DEFAULT_TITLE,
@@ -26,16 +27,10 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: "Not logged in" }, { status: 401 });
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body))
-    return Response.json({ error: "Request body must be a JSON object" }, { status: 400 });
+  const body = await readJsonObject(request);
+  if ("error" in body) return Response.json(body, { status: 400 });
 
-  const { title = DEFAULT_TITLE, contentJson } = body as Record<string, unknown>;
+  const { title = DEFAULT_TITLE, contentJson } = body.value;
   if (typeof title !== "string")
     return Response.json({ error: "Title must be a string" }, { status: 400 });
 

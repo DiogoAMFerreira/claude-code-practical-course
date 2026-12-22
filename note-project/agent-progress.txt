@@ -117,3 +117,16 @@
 - No UI change, so no Playwright check. Checked 200, 401 and 404 (missing, other user) with curl on a
   production build with a temporary database.
 - Next: PUT /api/notes/:id (same file; body checks can be shared with POST /api/notes), then DELETE and share.
+
+2026-12-22 - Add PUT /api/notes/:id - DONE
+- PUT in app/api/notes/[id]/route.ts accepts title, contentJson or both and returns 200 with the full
+  note. A body with neither field, or with a blank title, is rejected with 400.
+- readJsonObject() in lib/json-body.ts reads and checks the JSON body; POST /api/notes uses it too. Reuse
+  it for the share route.
+- If the stored content is corrupt, a title-only update is saved but the response is a 500, because the
+  content cannot be returned as an object.
+- npm test (193 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check. Checked 200, 400, 401 and 404 (missing, other user) with curl on a
+  production build with a temporary database.
+- Tip: stop the test server with kill on its PID; pkill -f next-server also kills the calling shell.
+- Next: DELETE /api/notes/:id (same file), then POST /api/notes/:id/share.
