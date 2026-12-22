@@ -35,6 +35,8 @@ Attached to this project there's also a simplified cheat sheet
 - [Browser Testing with Playwright](#browser-testing-with-playwright)
 - [Unit Testing with Claude](#unit-testing-with-claude)
 - [Ralph Loop](#ralph-loop)
+- [Remote Control](#remote-control)
+- [Channels](#channels)
 
 ---
 
@@ -669,3 +671,128 @@ You can ask Claude to write the list for you:
 Create a list of tasks in prd.json based on @SPEC.md. Each task should focus on one problem
 and be very granular while keeping the application functional and running.
 ```
+
+## Remote Control
+
+Remote Control lets you continue a Claude Code session from your phone, tablet or another browser, using the Claude app or https://claude.ai/code. Claude still runs on your machine, so your files, MCP servers and project settings stay available.
+
+It needs a claude.ai login (use `/login`), API keys are not supported. On Team and Enterprise plans, an Owner must first enable it in the admin settings.
+
+### How to start it
+
+| Command | When to use it |
+|---------|----------------|
+| `/remote-control` or `/rc` | You are already in a session and want to continue it on another device |
+| `claude --remote-control` | Start a new session that you can use both in the terminal and remotely |
+| `claude remote-control` | Server mode: waits for remote connections and can run several sessions |
+
+You can also give the session a name, so it's easier to find:
+
+```
+/remote-control My Project
+```
+
+### How to connect
+
+- Open the URL shown in the terminal, or
+- Scan the QR code with the Claude app (in server mode, press spacebar to show it), or
+- Find the session by name in https://claude.ai/code or in the "Code" tab of the app.
+
+If you don't have the app yet, `/mobile` shows a QR code to download it.
+
+To enable it for every session, run `/config` and turn on "Enable Remote Control for all sessions".
+
+### Good to know
+
+- The computer must stay awake and the `claude` process must keep running. On a remote machine, use `tmux` or `screen`.
+- Your machine only makes outbound HTTPS requests, no ports are opened.
+- Your code runs locally, but the session transcript is stored on Anthropic servers while connected.
+- It's different from cloud sessions on claude.ai/code, which by default run on Anthropic's infrastructure instead of your machine.
+
+More information here: https://code.claude.com/docs/en/remote-control
+
+## Channels
+
+A channel is an MCP server, installed as a plugin, that pushes messages from outside into a Claude Code session that is already running. Claude can read the message, work on your project and reply in the same app.
+
+Telegram, Discord and iMessage (macOS only) are supported. Channels are in research preview, so commands may still change.
+
+### Remote Control vs Channels
+
+| | Remote Control | Channels |
+|---|----------------|----------|
+| What it does | Lets you drive your session from another device | Sends messages and events into your session |
+| Where you use it | Claude app or claude.ai/code | Telegram, Discord, iMessage or webhooks |
+| Setup | One command | Plugin, credentials and pairing |
+| Best for | Following and steering work in progress | Chatting with Claude from another app, or reacting to events like a CI failure |
+
+In both cases, the session must stay open on your machine.
+
+### Example: setting up a Telegram channel
+
+On Team and Enterprise plans, an Owner must first enable channels in the admin settings.
+
+The Telegram plugin runs on Bun internally, so the `bun` command must be available. You can install it with npm:
+
+```sh
+npm install -g bun
+bun --version
+```
+
+This is only for the plugin. Your own projects can keep using npm and Node.js.
+
+**1. Create a bot.** In Telegram, open [@BotFather](https://t.me/BotFather) and send `/newbot`. Choose a name and a username ending in `bot`, then copy the token.
+
+**2. Install the plugin.** Inside Claude Code, choose the `user` scope if you want it in all projects:
+
+```
+/plugin install telegram@claude-plugins-official
+/reload-plugins
+```
+
+If the marketplace is not found, run `/plugin marketplace add anthropics/claude-plugins-official` and try again.
+
+**3. Save the token:**
+
+```
+/telegram:configure <token>
+```
+
+The token is saved in `~/.claude/channels/telegram/.env`.
+
+**4. Restart Claude Code with the channel enabled.** Exit the session and run:
+
+```sh
+claude --channels plugin:telegram@claude-plugins-official
+```
+
+This flag is needed every time you want to use the channel. Installing the plugin is not enough.
+
+**5. Pair your account.** Send any message to your bot. It replies with a code, which you enter in Claude Code:
+
+```
+/telegram:access pair <code>
+```
+
+**6. Allow only paired accounts.** Without this step, strangers who message the bot still receive pairing codes:
+
+```
+/telegram:access policy allowlist
+```
+
+Now send a message to test it, for example:
+
+```
+Run the unit tests in note-project and tell me if something fails
+```
+
+### Good to know
+
+- Messages only arrive while the session is open. The bot can't read older messages.
+- If Claude needs a permission while you are away, the session waits for an answer. Channels that support permission relay can send the request to your chat.
+- Claude's reply only appears in Telegram. The terminal just shows that it was sent.
+- Photos sent to the bot are saved in `~/.claude/channels/telegram/inbox/`. Telegram compresses them, so send them as a file to keep the original quality.
+
+**Attention:** Anyone with the token controls the bot, so never commit it to git. Only allow accounts you trust, because they can give instructions to Claude on your machine and, with permission relay, approve what it does.
+
+More information here: https://code.claude.com/docs/en/channels
