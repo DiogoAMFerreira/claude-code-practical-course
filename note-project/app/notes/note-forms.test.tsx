@@ -152,4 +152,31 @@ describe("EditNoteForm", () => {
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Note not found");
   });
+
+  it("does not warn when the content is valid", () => {
+    renderForm();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["an empty string", ""],
+    ["malformed JSON", "{nope"],
+    ["a wrong document shape", JSON.stringify({ type: "doc", content: "text" })],
+    ["an unknown node type", JSON.stringify({ type: "doc", content: [{ type: "video" }] })],
+  ])("opens an empty editor with a warning for %s", async (_name, contentJson) => {
+    const user = userEvent.setup();
+    render(<EditNoteForm noteId="n1" initialTitle="Broken" initialContentJson={contentJson} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("could not be loaded");
+    expect(titleField()).toHaveValue("Broken");
+    expect(await screen.findByRole("textbox", { name: "Note content" })).toHaveTextContent("");
+    expect(updateNote).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(updateNote).toHaveBeenCalledExactlyOnceWith("n1", "Broken", expect.any(String));
+    expect(JSON.parse(vi.mocked(updateNote).mock.calls[0][2])).toEqual({
+      type: "doc",
+      content: [{ type: "paragraph" }],
+    });
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, getSchema } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Placeholder } from "@tiptap/extensions";
 import Link from "next/link";
@@ -8,6 +8,25 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import BackLink from "@/app/components/BackLink";
 import EditorToolbar from "@/app/components/EditorToolbar";
 import { MAX_TITLE_LENGTH } from "@/lib/note-validation";
+import { parseTipTapDocument, type TipTapNode } from "@/lib/tiptap-document";
+
+const extensions = [
+  StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+  Placeholder.configure({ placeholder: "Start writing…" }),
+];
+const schema = getSchema(extensions);
+
+/** Returns null if the editor cannot load the content. TipTap itself would silently show an empty document. */
+function parseEditorContent(contentJson: string): TipTapNode | null {
+  const doc = parseTipTapDocument(contentJson);
+  if (!doc) return null;
+  try {
+    schema.nodeFromJSON(doc);
+    return doc;
+  } catch {
+    return null;
+  }
+}
 
 interface NoteFormProps {
   heading: string;
@@ -29,16 +48,16 @@ export default function NoteForm({
   onSave,
 }: NoteFormProps) {
   const [title, setTitle] = useState(initialTitle);
+  const [initialContent] = useState(() =>
+    initialContentJson === undefined ? "" : parseEditorContent(initialContentJson)
+  );
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const contentChanged = useRef(false);
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
-      Placeholder.configure({ placeholder: "Start writing…" }),
-    ],
-    content: initialContentJson ? JSON.parse(initialContentJson) : "",
+    extensions,
+    content: initialContent,
     immediatelyRender: false,
     // The editable element itself is tall, so clicking anywhere in the box focuses it.
     editorProps: {
@@ -100,6 +119,16 @@ export default function NoteForm({
         <BackLink onClick={confirmLeave} />
       </div>
       <h1 className="mb-4 text-sm font-medium text-neutral-500 dark:text-neutral-400">{heading}</h1>
+
+      {initialContent === null && (
+        <p
+          role="status"
+          className="mb-4 rounded-md border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
+        >
+          The content of this note could not be loaded, so the editor is empty. Saving replaces the
+          stored content.
+        </p>
+      )}
 
       <div className="border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-sm bg-white dark:bg-neutral-900 focus-within:border-neutral-400 dark:focus-within:border-neutral-500 transition-colors">
         <input

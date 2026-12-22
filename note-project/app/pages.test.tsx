@@ -2,6 +2,7 @@
 // so each page is awaited as a function and the resulting element is rendered.
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getNoteById } from "@/lib/notes";
 import { insertNote, resetDb } from "@/test/db";
 import AuthenticatePage from "./authenticate/page";
 import DashboardPage from "./dashboard/page";
@@ -97,6 +98,15 @@ it("note page keeps the title and controls when the content is corrupt", async (
   expect(screen.getByRole("link", { name: "Edit" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
   expect(screen.getByRole("switch")).toBeEnabled();
+});
+
+it("edit page warns about corrupt content and leaves it stored", async () => {
+  insertNote({ id: "n1", title: "Broken", contentJson: "{nope" });
+  render(await EditNotePage(noteProps("n1")));
+
+  expect(screen.getByRole("status")).toHaveTextContent("could not be loaded");
+  expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Broken");
+  expect(getNoteById("alice", "n1")?.contentJson).toBe("{nope");
 });
 
 describe("public note page", () => {

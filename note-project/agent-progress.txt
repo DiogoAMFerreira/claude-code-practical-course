@@ -237,3 +237,14 @@
   through better-sqlite3 on E2E_DB_DIR/app.db. The screenshot could not be viewed (reads outside the
   project are blocked), so the look was not checked by eye.
 - Next: corrupt note content on the edit page, then the failed request tasks.
+
+2026-12-22 - Handle corrupt note content on the edit page - DONE
+- NoteForm opens an empty editor with a visible warning (role="status") when the stored content cannot be
+  loaded. The stored content only changes when the user saves; the warning says that saving replaces it.
+- Besides parseTipTapDocument(), NoteForm checks the content against the editor schema (getSchema), because
+  TipTap silently shows an empty document for unknown node types. The viewer skips those nodes instead.
+- npm test (229 passed), lint (0 problems), build (run by test:e2e) and test:e2e (8 permanent tests) pass.
+- Playwright MCP cannot reach a server in the sandbox. Checked with a temporary E2E spec instead (deleted):
+  warning, cancel keeps the stored content, saving repairs the note, no console errors.
+- Tip: save screenshots inside the project folder, then they can be viewed. Delete them afterwards.
+- Next: the failed request tasks (ShareToggle, DeleteNoteButton, note forms, AuthForm, logout).
