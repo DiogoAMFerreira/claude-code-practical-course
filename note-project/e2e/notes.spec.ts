@@ -90,3 +90,45 @@ test("recovers from a failed delete request", async ({ page, context }) => {
     await expect(page.getByText("No notes yet. Create one!")).toBeVisible();
   });
 });
+
+test("keeps the input when saving fails and still redirects afterwards", async ({
+  page,
+  context,
+}) => {
+  // Next.js has its own, empty alert element on every page.
+  const error = page.getByRole("alert").filter({ hasText: "Could not save the note" });
+  const title = page.getByRole("textbox", { name: "Title" });
+  const content = page.getByRole("textbox", { name: "Note content" });
+
+  await signUp(page, newUser());
+
+  await test.step("create", async () => {
+    await page.getByRole("link", { name: "New Note" }).click();
+    await expect(page).toHaveURL("/notes/new");
+    await fillNote(page, "Offline note", "Written on a train");
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Save Note" }).click();
+    await expect(error).toBeVisible();
+    await expect(title).toHaveValue("Offline note");
+    await expect(content).toHaveText("Written on a train");
+
+    await context.setOffline(false);
+    await page.getByRole("button", { name: "Save Note" }).click();
+    await expectNote(page, "Offline note", "Written on a train");
+  });
+
+  await test.step("edit", async () => {
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page).toHaveURL(/\/edit$/);
+    await fillNote(page, "Online note", "Written at home");
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Save Changes" }).click();
+    await expect(error).toBeVisible();
+    await expect(title).toHaveValue("Online note");
+    await expect(content).toHaveText("Written at home");
+
+    await context.setOffline(false);
+    await page.getByRole("button", { name: "Save Changes" }).click();
+    await expectNote(page, "Online note", "Written at home");
+  });
+});

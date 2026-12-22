@@ -4,6 +4,7 @@ import { useEditor, EditorContent, getSchema } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Placeholder } from "@tiptap/extensions";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import BackLink from "@/app/components/BackLink";
 import EditorToolbar from "@/app/components/EditorToolbar";
@@ -94,8 +95,14 @@ export default function NoteForm({
     setError("");
     const contentJson = JSON.stringify(editor?.getJSON() ?? { type: "doc", content: [] });
     startTransition(async () => {
-      const result = await onSave(title, contentJson);
-      if (result?.error) setError(result.error);
+      try {
+        const result = await onSave(title, contentJson);
+        if (result?.error) setError(result.error);
+      } catch (err) {
+        // The redirect after a successful save also rejects the call; Next.js has to handle it.
+        unstable_rethrow(err);
+        setError("Could not save the note. Check your connection and try again.");
+      }
     });
   }
 

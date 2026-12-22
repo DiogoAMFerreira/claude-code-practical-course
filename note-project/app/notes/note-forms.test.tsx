@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { createNote, updateNote } from "@/app/actions/notes";
@@ -61,6 +61,25 @@ describe("NewNoteForm", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Failed to create note");
     expect(screen.getByRole("button", { name: "Save Note" })).toBeEnabled();
+  });
+
+  it("keeps the input and allows a retry when the request is rejected", async () => {
+    vi.mocked(createNote).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const user = userEvent.setup();
+    render(<NewNoteForm />);
+    await user.type(titleField(), "My note");
+    await user.click(screen.getByRole("button", { name: "Heading 1" }));
+    await user.click(screen.getByRole("button", { name: "Save Note" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not save the note");
+    expect(titleField()).toHaveValue("My note");
+
+    // The error can appear just before the button is enabled again.
+    await user.click(await screen.findByRole("button", { name: "Save Note" }));
+    expect(createNote).toHaveBeenCalledTimes(2);
+    const [firstCall, secondCall] = vi.mocked(createNote).mock.calls;
+    expect(secondCall).toEqual(firstCall);
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 });
 
@@ -151,6 +170,24 @@ describe("EditNoteForm", () => {
     const user = renderForm();
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Note not found");
+  });
+
+  it("keeps the input and allows a retry when the request is rejected", async () => {
+    vi.mocked(updateNote).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const user = renderForm();
+    await user.clear(titleField());
+    await user.type(titleField(), "New title");
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not save the note");
+    expect(titleField()).toHaveValue("New title");
+    expect(screen.getByText("Existing body")).toBeInTheDocument();
+
+    // The error can appear just before the button is enabled again.
+    await user.click(await screen.findByRole("button", { name: "Save Changes" }));
+    expect(updateNote).toHaveBeenCalledTimes(2);
+    expect(updateNote).toHaveBeenLastCalledWith("n1", "New title", expect.any(String));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 
   it("does not warn when the content is valid", () => {
