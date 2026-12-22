@@ -112,7 +112,7 @@ describe("toggleNoteSharing", () => {
     const shared = await toggleNoteSharing("n1", true);
     expect(shared).toEqual({
       isPublic: true,
-      publicSlug: expect.stringMatching(/^[0-9a-f]{16}$/),
+      publicSlug: expect.stringMatching(/^[A-Za-z0-9_-]{16,}$/),
     });
     const { publicSlug } = shared as { publicSlug: string };
     expect(getNoteByPublicSlug(publicSlug)?.id).toBe("n1");

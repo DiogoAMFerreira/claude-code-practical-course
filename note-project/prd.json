@@ -211,7 +211,7 @@
       "Add unit tests for length, characters and uniqueness",
       "Verify npm test, npm run lint and npm run build pass"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "database",

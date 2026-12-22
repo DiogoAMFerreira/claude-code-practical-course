@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { run, get } from "@/lib/db";
 import { DEFAULT_TITLE, validateContentJson, validateTitle } from "@/lib/note-validation";
 import * as notes from "@/lib/notes";
+import { generatePublicSlug } from "@/lib/public-slug";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -77,7 +78,7 @@ export async function toggleNoteSharing(
   const now = new Date().toISOString();
 
   if (isPublic) {
-    const slug = existing.public_slug ?? crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    const slug = existing.public_slug ?? generatePublicSlug();
     try {
       run(
         "UPDATE notes SET is_public = 1, public_slug = ?, updated_at = ? WHERE id = ? AND user_id = ?",

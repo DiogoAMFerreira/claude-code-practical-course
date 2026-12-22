@@ -34,3 +34,12 @@
 - npm test (138 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
 - No UI change, so no Playwright check.
 - Next: public slug helper (lib/public-slug.ts), then move sharing SQL into lib/notes.ts.
+
+2026-12-22 - Move public slug generation into its own helper - DONE
+- generatePublicSlug() in lib/public-slug.ts: 128 random bits as 22 base64url characters (was 16 hex
+  characters cut from a UUID). Used by the toggleNoteSharing action, the only place that makes slugs.
+- Slugs of already shared notes are kept (existing action test covers it).
+- Loosened the slug format regex in app/actions/notes.test.ts to match the new format.
+- npm test (141 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check.
+- Next: move sharing SQL into lib/notes.ts (setNotePublic), using generatePublicSlug() there.
