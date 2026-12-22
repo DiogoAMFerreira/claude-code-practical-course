@@ -149,3 +149,20 @@
 - No UI change, so no Playwright check. Checked 200, 400, 401 and 404, and that /p/[slug] returns 200 when
   shared and 404 after unsharing, with curl on a production build with a temporary database.
 - Next: Playwright setup (risky integration, unblocks the E2E tasks), then the reliability tasks.
+
+2026-12-22 - Set up Playwright for E2E tests - DONE
+- playwright.config.ts builds the app and starts it on port 3100 with a temporary database, a matching
+  BETTER_AUTH_URL and a test-only secret. e2e/global-teardown.ts removes the database. data/app.db is
+  not touched (checked).
+- npm run test:e2e runs e2e/*.spec.ts; e2e/landing.spec.ts checks that the landing page loads.
+- The browser is the Chromium headless shell in node_modules (PLAYWRIGHT_BROWSERS_PATH=0). Run
+  npm run test:e2e:install after npm ci or a Playwright update. Installed Google Chrome crashes in the
+  sandbox, which blocks its Unix socket.
+- Vitest only includes app/ and lib/, so it needed no change to skip e2e/.
+- npm install updated package-lock.json only; bun.lock was already outdated (it has no Vitest either).
+- All tests in a run share one database, so use a unique email per test.
+- npm test (213 passed), lint (0 errors, same coverage/ warning), build and test:e2e (1 passed) pass.
+- No UI change, so no Playwright MCP check.
+- Tip: run lint, npm test and "build, then test:e2e" in parallel. Never run build and test:e2e at the
+  same time, both write to .next.
+- Next: E2E tests for sign up, login and logout, then the other E2E tests or the reliability tasks.

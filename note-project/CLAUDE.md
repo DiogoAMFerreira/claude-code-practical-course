@@ -18,6 +18,8 @@ npm run start    # Start production server
 npm run lint     # Run ESLint
 npm test         # Run unit tests (Vitest)
 npm run test:coverage  # Run unit tests with coverage
+npm run test:e2e:install  # Download the E2E browser into node_modules (once, and after each npm ci or Playwright update)
+npm run test:e2e  # Run E2E tests (Playwright) against a production build on port 3100 with a temporary database
 ```
 
 ## Architecture
