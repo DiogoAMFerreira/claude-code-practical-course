@@ -181,3 +181,15 @@
 - No UI change, so no Playwright MCP check.
 - test:e2e already runs the build; run it in parallel with lint and npm test (about 20 seconds in total).
 - Next: E2E test for creating, editing and deleting a note, then privacy and sharing.
+
+2026-12-22 - Add E2E test for creating, editing and deleting a note - DONE
+- e2e/notes.spec.ts covers the full flow in one test: create, open from the dashboard, edit, cancel the
+  delete dialog, delete, and 404 for the deleted note.
+- In note forms, fill the editor before the title: the editor only exists after hydration, so the title
+  is not reset. fillNote() and expectNote() are local; move them to e2e/fixtures.ts when reused.
+- fill() works on the TipTap editor but replaces everything with plain text. The formatting test needs
+  real key presses or toolbar clicks.
+- npm test (213 passed), lint (0 problems), build (run by test:e2e) and test:e2e (5 tests, run with
+  --repeat-each=5, 25 passed) pass.
+- No UI change, so no Playwright MCP check.
+- Next: E2E tests for privacy between users, public sharing and editor formatting.
