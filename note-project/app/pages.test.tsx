@@ -67,8 +67,8 @@ describe("dashboard", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     const privateLink = screen.getByRole("link", { name: /Private one/ });
     expect(privateLink).toHaveAttribute("href", "/notes/n1");
-    expect(privateLink).not.toHaveTextContent("Shared");
-    expect(screen.getByRole("link", { name: /Shared one/ })).toHaveTextContent("Shared ·");
+    expect(privateLink).not.toHaveTextContent("Public");
+    expect(screen.getByRole("link", { name: /Shared one/ })).toHaveTextContent("Public");
   });
 
   it("shows an empty state", async () => {
@@ -85,6 +85,7 @@ it("note page shows the note with its controls", async () => {
   expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/notes/n1/edit");
   expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   expect(screen.getByRole("switch")).not.toBeChecked();
+  expect(screen.getByRole("link", { name: "All notes" })).toHaveAttribute("href", "/dashboard");
 });
 
 describe("public note page", () => {

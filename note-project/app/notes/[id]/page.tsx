@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import Header from "@/app/components/Header";
+import BackLink from "@/app/components/BackLink";
 import NoteViewer from "@/app/components/NoteViewer";
 import DeleteNoteButton from "@/app/components/DeleteNoteButton";
 import ShareToggle from "@/app/components/ShareToggle";
@@ -23,9 +24,10 @@ export default async function NotePage({ params }: NotePageProps) {
   return (
     <>
       <Header />
-      <main className="max-w-3xl mx-auto px-6 py-10">
+      <main className="max-w-3xl mx-auto px-6 py-6">
+        <BackLink />
         <div className="flex items-start justify-between gap-4 mb-6">
-          <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <h1 className="min-w-0 break-words text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
             {note.title}
           </h1>
           <div className="flex items-center gap-2 shrink-0">

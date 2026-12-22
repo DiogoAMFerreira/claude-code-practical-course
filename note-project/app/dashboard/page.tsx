@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Header from "@/app/components/Header";
+import PublicBadge from "@/app/components/PublicBadge";
 import { getNotesByUser } from "@/lib/notes";
 
 export default async function DashboardPage() {
@@ -42,9 +43,11 @@ export default async function DashboardPage() {
                   <span className="font-medium text-neutral-900 dark:text-neutral-100 truncate">
                     {note.title}
                   </span>
-                  <span className="text-xs text-neutral-400 dark:text-neutral-500 ml-4 shrink-0">
-                    {note.isPublic && "Shared · "}
-                    {new Date(note.updatedAt).toLocaleDateString()}
+                  <span className="flex items-center gap-3 ml-4 shrink-0">
+                    {note.isPublic && <PublicBadge />}
+                    <span className="text-xs text-neutral-400 dark:text-neutral-500">
+                      {new Date(note.updatedAt).toLocaleDateString()}
+                    </span>
                   </span>
                 </Link>
               </li>

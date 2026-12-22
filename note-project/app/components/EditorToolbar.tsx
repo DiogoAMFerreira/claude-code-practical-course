@@ -45,6 +45,7 @@ export default function EditorToolbar({ editor }: Props) {
       h2: editor?.isActive("heading", { level: 2 }) ?? false,
       h3: editor?.isActive("heading", { level: 3 }) ?? false,
       bulletList: editor?.isActive("bulletList") ?? false,
+      orderedList: editor?.isActive("orderedList") ?? false,
       code: editor?.isActive("code") ?? false,
       codeBlock: editor?.isActive("codeBlock") ?? false,
     }),
@@ -102,6 +103,13 @@ export default function EditorToolbar({ editor }: Props) {
         disabled={disabled}
         label="List"
         title="Bullet List"
+      />
+      <ToolbarButton
+        onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+        active={active?.orderedList}
+        disabled={disabled}
+        label="1."
+        title="Numbered List"
       />
       <ToolbarButton
         onClick={() => editor?.chain().focus().toggleCode().run()}

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { createNote, updateNote } from "@/app/actions/notes";
@@ -61,6 +61,55 @@ describe("NewNoteForm", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Failed to create note");
     expect(screen.getByRole("button", { name: "Save Note" })).toBeEnabled();
+  });
+});
+
+describe("leaving the form", () => {
+  const backLink = () => screen.getByRole("link", { name: "All notes" });
+  // Returns false when the click was cancelled. jsdom cannot navigate, so always cancel afterwards.
+  function clickBack() {
+    let allowed = true;
+    const stop = (e: Event) => {
+      allowed = !e.defaultPrevented;
+      e.preventDefault();
+    };
+    window.addEventListener("click", stop);
+    fireEvent.click(backLink());
+    window.removeEventListener("click", stop);
+    return allowed;
+  }
+
+  it("does not ask when nothing changed", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<NewNoteForm />);
+    expect(clickBack()).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("asks before discarding changes", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    render(<NewNoteForm />);
+    await user.type(titleField(), "Draft");
+    expect(clickBack()).toBe(false);
+    confirm.mockReturnValue(true);
+    expect(clickBack()).toBe(true);
+  });
+});
+
+describe("keyboard", () => {
+  it("saves with Ctrl+S", async () => {
+    const user = userEvent.setup();
+    render(<NewNoteForm />);
+    await user.type(titleField(), "Quick{Control>}s{/Control}");
+    expect(createNote).toHaveBeenCalledExactlyOnceWith("Quick", expect.any(String));
+  });
+
+  it("does not save on Enter in the title", async () => {
+    const user = userEvent.setup();
+    render(<NewNoteForm />);
+    await user.type(titleField(), "Half{Enter}");
+    expect(createNote).not.toHaveBeenCalled();
   });
 });
 
