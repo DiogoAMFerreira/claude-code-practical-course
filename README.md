@@ -34,6 +34,7 @@ Attached to this project there's also a simplified cheat sheet
 - [Plugin Marketplaces](#plugin-marketplaces)
 - [Browser Testing with Playwright](#browser-testing-with-playwright)
 - [Unit Testing with Claude](#unit-testing-with-claude)
+- [Ralph Loop](#ralph-loop)
 
 ---
 
@@ -593,3 +594,76 @@ npm run test:coverage   # show how much code is tested
 - Check that the tests can fail. Ask Claude to break the code on purpose and confirm that a test catches it, because a test that always passes is useless.
 - When a test fails, ask Claude to find out if the bug is in the app or in the test before changing anything.
 - Add the test command to `CLAUDE.md`, so Claude knows how to check its work in every session.
+
+## Ralph Loop
+
+A Ralph loop is a simple script that runs Claude Code again and again until a list of tasks is done. Each iteration starts a new Claude session, picks one task, implements it, checks it and commits it.
+
+This works well for bigger projects because every task gets a fresh context window. Claude doesn't remember the previous iterations, so everything it needs to know is saved in files.
+
+### The files
+
+| File | What it does |
+|------|--------------|
+| `ralph.sh` | The loop. Runs `claude -p` with the same prompt in every iteration |
+| `prd.json` | The task list. Each task has a category, a description, steps and `passes` (`true` when done) |
+| `agent-progress.txt` | Notes from Claude about what was done, for the next iterations. Created by the script |
+| `SPEC.md` and `CLAUDE.md` | What to build and which rules to follow |
+
+A task in `prd.json` looks like this:
+
+```json
+{
+  "category": "api",
+  "description": "Add GET /api/notes",
+  "steps": [
+    "Create app/api/notes/route.ts",
+    "Return 401 JSON when not logged in",
+    "Verify npm test, npm run lint and npm run build pass"
+  ],
+  "passes": false
+}
+```
+
+### How to run it
+
+Inside `note-project`, create a new branch and choose the maximum number of iterations:
+
+```sh
+git switch -c ralph
+bash ralph.sh 1
+```
+
+Start with 1 iteration and review the commit before running more. The loop stops when all tasks are done or when it reaches the maximum.
+
+If Claude should test the UI with Playwright, start `npm run dev` in another terminal first. Set `DB_PATH` to a test database, so your real notes are not changed.
+
+### Run it in a sandbox
+
+Nobody is there to approve permissions, so the script uses `--dangerously-skip-permissions`. This means Claude can run any command without asking, so always use a sandbox.
+
+This project enables it under the `sandbox` key in `.claude/settings.json`. On Linux and WSL2 you also need to install:
+
+```sh
+sudo apt-get install bubblewrap socat
+```
+
+Restart Claude Code and use `/status` to check that the sandbox is running. With `failIfUnavailable`, Claude Code refuses to start when the sandbox is not available, instead of silently running without it.
+
+**Attention:** The sandbox only covers shell commands. File edits, hooks and MCP servers (like Playwright) run outside of it. For full isolation, run the loop in a container or virtual machine.
+
+### Tips for writing tasks
+
+- Keep each task small and focused on one problem, so it fits in one session.
+- The app must still work after every task.
+- Write steps that can be checked, like "Return 404 when the note is missing" instead of "Handle errors".
+- Claude can pick tasks in any order, so mention when a task needs another one first.
+- End each task with the checks to run (tests, lint and build). This is the feedback loop that tells Claude if it's really done.
+- Every iteration uses tokens, so always set a maximum.
+
+You can ask Claude to write the list for you:
+
+```
+Create a list of tasks in prd.json based on @SPEC.md. Each task should focus on one problem
+and be very granular while keeping the application functional and running.
+```
