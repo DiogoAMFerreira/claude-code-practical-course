@@ -396,3 +396,14 @@
 - No UI change, so no Playwright MCP check.
 - All database tasks are done.
 - Next: audit the auth tasks (better-auth config first), then the header tasks and data-theme dark mode.
+
+2026-12-22 - Configure better-auth with email and password - DONE
+- lib/auth.ts, lib/auth-client.ts and app/api/auth/[...all]/route.ts already existed and match the better-auth
+  docs (nextCookies is the last plugin); no code change.
+- New app/api/auth/[...all]/route.test.ts runs the real config on in-memory SQLite, all other unit tests mock
+  lib/auth: sign up, session, logout, login, hashed password, wrong password and too short password.
+- The client comes from better-auth/client. If a component ever needs useSession, import from better-auth/react.
+- npm test (267 passed), lint (0 problems), build (run by test:e2e) and test:e2e (15 passed) pass.
+- No UI change, so no Playwright MCP check.
+- Next: audit the sign up and login page, logout button and private pages, then the header tasks and data-theme
+  dark mode.

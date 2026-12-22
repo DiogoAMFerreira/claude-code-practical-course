@@ -40,7 +40,7 @@
     "category": "auth",
     "description": "Configure better-auth with email and password",
     "steps": ["Create lib/auth.ts, lib/auth-client.ts and app/api/auth/[...all]/route.ts"],
-    "passes": false
+    "passes": true
   },
   {
     "category": "auth",
