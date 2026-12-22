@@ -166,3 +166,18 @@
 - Tip: run lint, npm test and "build, then test:e2e" in parallel. Never run build and test:e2e at the
   same time, both write to .next.
 - Next: E2E tests for sign up, login and logout, then the other E2E tests or the reliability tasks.
+
+2026-12-22 - Add E2E tests for sign up, login and logout - DONE
+- e2e/auth.spec.ts covers sign up, logout, login, a wrong password and the /dashboard redirect.
+- e2e/fixtures.ts exports test, expect, newUser(), signUp() and expectDashboard(). Import test from there in
+  every spec that signs up or logs in: better-auth allows only 3 sign ups and 3 logins per IP in 10 seconds
+  in production builds, so the fixture gives each test its own x-forwarded-for address. A second user in
+  a separate browser context of the same test shares that address only if the header is passed on.
+- eslint.config now ignores coverage/, test-results/ and playwright-report/. Lint crashed (ENOENT) when
+  Playwright deleted test-results/ at the same time; the old coverage/ warning is gone too.
+- "[Better Auth]: Invalid password" in the E2E output is expected (wrong password test).
+- npm test (213 passed), lint (0 problems), build and test:e2e (4 passed) pass. The tests also passed 10
+  times in a row with --repeat-each=10.
+- No UI change, so no Playwright MCP check.
+- test:e2e already runs the build; run it in parallel with lint and npm test (about 20 seconds in total).
+- Next: E2E test for creating, editing and deleting a note, then privacy and sharing.
