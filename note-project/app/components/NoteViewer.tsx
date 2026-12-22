@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { getSafeHref } from "@/lib/safe-href";
 
 interface TipTapMark {
   type: string;
@@ -15,16 +16,6 @@ interface TipTapNode {
 
 interface NoteViewerProps {
   contentJson: string;
-}
-
-// Note JSON is user-controlled, so only allow known-safe link protocols.
-function getSafeHref(href: unknown): string | null {
-  if (typeof href !== "string") return null;
-  try {
-    return ["http:", "https:", "mailto:", "tel:"].includes(new URL(href).protocol) ? href : null;
-  } catch {
-    return null;
-  }
 }
 
 function renderText(node: TipTapNode): ReactNode {

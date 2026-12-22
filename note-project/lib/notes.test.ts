@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { insertNote, resetDb } from "@/test/db";
+import { getNoteById, getNoteByPublicSlug, getNotesByUser } from "./notes";
+
+beforeEach(resetDb);
+
+describe("getNotesByUser", () => {
+  it("returns only the user's notes, most recently updated first", () => {
+    insertNote({ id: "old", updatedAt: "2025-01-01T00:00:00.000Z" });
+    insertNote({ id: "new", updatedAt: "2025-02-01T00:00:00.000Z" });
+    insertNote({ id: "bobs", userId: "bob" });
+
+    expect(getNotesByUser("alice").map((n) => n.id)).toEqual(["new", "old"]);
+  });
+
+  it("returns an empty list when there are no notes", () => {
+    expect(getNotesByUser("alice")).toEqual([]);
+  });
+});
+
+describe("getNoteById", () => {
+  it("maps the database row to a Note", () => {
+    insertNote({ id: "n1", title: "Title", isPublic: true, slug: "slug" });
+
+    expect(getNoteById("alice", "n1")).toEqual({
+      id: "n1",
+      userId: "alice",
+      title: "Title",
+      contentJson: '{"type":"doc","content":[]}',
+      isPublic: true,
+      publicSlug: "slug",
+      createdAt: expect.any(String),
+      updatedAt: "2025-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("does not return another user's note or a missing one", () => {
+    insertNote({ id: "bobs", userId: "bob" });
+
+    expect(getNoteById("alice", "bobs")).toBeNull();
+    expect(getNoteById("alice", "missing")).toBeNull();
+  });
+});
+
+describe("getNoteByPublicSlug", () => {
+  it("returns a shared note", () => {
+    insertNote({ id: "n1", isPublic: true, slug: "shared" });
+    expect(getNoteByPublicSlug("shared")?.id).toBe("n1");
+  });
+
+  it("returns null for an unknown slug or a note that is not public", () => {
+    insertNote({ id: "n1", isPublic: false, slug: "stale" });
+    expect(getNoteByPublicSlug("stale")).toBeNull();
+    expect(getNoteByPublicSlug("unknown")).toBeNull();
+  });
+});

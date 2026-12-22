@@ -30,6 +30,10 @@ Attached to this project there's also a simplified cheat sheet
 - [Adding Third-Party Skills](#adding-third-party-skills)
 - [Creating Commands](#creating-commands)
 - [Hooks](#hooks)
+- [Plugins](#plugins)
+- [Plugin Marketplaces](#plugin-marketplaces)
+- [Browser Testing with Playwright](#browser-testing-with-playwright)
+- [Unit Testing with Claude](#unit-testing-with-claude)
 
 ---
 
@@ -487,3 +491,105 @@ The `matcher` field filters which tool triggers the hook. Use a tool name (e.g. 
 - Use the `update-config` skill (`/update-config`) to let Claude configure hooks for you in settings.json instead of editing it manually.
 - Hook commands run in the project's working directory.
 - A failing hook (non-zero exit) will surface as a warning but won't stop Claude.
+
+## Plugins
+
+A plugin is a package that bundles several Claude Code extensions together, so you can install them in one step instead of configuring each one by hand. A plugin can include:
+
+- Skills and commands
+- SubAgents
+- Hooks
+- MCP servers
+- LSP servers (code intelligence, like the `typescript-lsp` plugin used in this project)
+
+To browse, install and manage plugins, run the following inside Claude Code:
+
+```
+/plugin
+```
+
+Or do it directly with commands:
+
+```sh
+claude plugin install <plugin>@<marketplace>
+claude plugin disable <plugin>@<marketplace>
+claude plugin enable <plugin>@<marketplace>
+claude plugin uninstall <plugin>@<marketplace>
+```
+
+If you change plugins in the middle of a session, run `/reload-plugins` to apply the changes.
+
+**Scoping:** Use `--scope` to choose who gets the plugin. It's saved under the `enabledPlugins` key of the matching settings file:
+
+| Scope | Settings file | Who gets it |
+|-------|---------------|-------------|
+| `user` (default) | `~/.claude/settings.json` | You, in every project |
+| `project` | `.claude/settings.json` | Everyone working on the project (committed to git) |
+| `local` | `.claude/settings.local.json` | Only you, only in this project |
+
+More information here: https://code.claude.com/docs/en/plugins/overview
+
+## Plugin Marketplaces
+
+A marketplace is a catalog that lists plugins and where to get them from. It's usually just a git repository, so anyone can create one.
+
+The official one, `claude-plugins-official`, is normally added automatically. You can find its plugins in the "Discover" tab of `/plugin`. To add another marketplace:
+
+```
+/plugin marketplace add <owner/repo>
+```
+
+**Attention:** Plugins can run any code on your machine with your user permissions. Anthropic doesn't review third-party marketplaces, so only install plugins you trust and check their hooks and MCP servers first.
+
+## Browser Testing with Playwright
+
+The Playwright plugin gives Claude the Playwright MCP server, which lets it control a real browser: open pages, click, type, read the page, take screenshots and check console errors.
+
+```
+/plugin install playwright@claude-plugins-official
+```
+
+Or add only the MCP server, without the plugin:
+
+```sh
+claude mcp add playwright -- npx @playwright/mcp@latest
+```
+
+The browser window is visible by default, so you can watch Claude work. Start your dev server first and then use a prompt like:
+
+```
+Test the application using the Playwright plugin. The dev server is running on port 3000.
+Test all main features step by step and fix all issues you find.
+```
+
+This works well because Claude gets a feedback loop: it tries a feature, sees the result, fixes the code and tries again. In this project it found bugs that reading the code alone can easily miss, like duplicate notes when double-clicking "Save" and numbered lists disappearing from saved notes.
+
+Tests create real data, so use a test database whenever possible.
+
+## Unit Testing with Claude
+
+Browser tests check the app like a user would, but they are slow and Claude has to drive them. Unit tests are fast, stay in the project and can be run by anyone at any time. Use both: Playwright to explore and find problems, unit tests to make sure they don't come back.
+
+This project uses [Vitest](https://vitest.dev). Inside `note-project`:
+
+```sh
+npm test                # run all tests once
+npm run test:watch      # rerun tests when files change
+npm run test:coverage   # show how much code is tested
+```
+
+### How the tests work
+
+- Test files live next to the code they test (`notes.ts` -> `notes.test.ts`).
+- `.test.ts` files test logic and run in Node. `.test.tsx` files test components and pages and run in jsdom, a simulated browser.
+- The database is **not** mocked. Each test file uses its own in-memory SQLite database, so the SQL is really tested and `data/app.db` is never touched.
+- Only what's outside of the tested code is mocked: the login session, Next.js navigation and, for components, the server actions.
+- Bigger functions were split to make them easier to test. For example, the title and content validation moved from the server actions to `lib/note-validation.ts`.
+
+### Tips for writing tests with Claude
+
+- Tell Claude which test library to use and which features matter most.
+- Ask it to run the tests and fix failures itself, so it gets the same feedback loop as with Playwright.
+- Check that the tests can fail. Ask Claude to break the code on purpose and confirm that a test catches it, because a test that always passes is useless.
+- When a test fails, ask Claude to find out if the bug is in the app or in the test before changing anything.
+- Add the test command to `CLAUDE.md`, so Claude knows how to check its work in every session.
