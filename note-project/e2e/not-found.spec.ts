@@ -5,7 +5,7 @@ async function expectNotFound(page: Page, url: string) {
   const response = await page.goto(url);
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Note not found or page does not exist" }),
+    page.getByRole("heading", { level: 1, name: "Note not found or page does not exist" })
   ).toBeVisible();
 }
 

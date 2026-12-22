@@ -370,3 +370,11 @@
 - The schema in lib/db.ts also has the notes table and its indexes; that task only needs tests (indexes, foreign
   key, unique public_slug), which can go in lib/db-schema.test.ts.
 - Next: audit the notes table task and the other early tasks, then the header tasks and data-theme dark mode.
+
+2026-12-22 - Create notes table with indexes on startup - DONE
+- The table and indexes already existed in lib/db.ts and match SPEC.md sections 5.1 and 5.2; no code change.
+- lib/db-schema.test.ts now also checks the notes columns, foreign key, unique public_slug, the three indexes
+  and the defaults (private, timestamps).
+- npm test (261 passed), lint (0 problems), build and test:e2e (15 passed) pass.
+- No UI change, so no Playwright MCP check.
+- Next: audit the query/get/run helpers and the reads in lib/notes.ts, then the auth and header tasks.

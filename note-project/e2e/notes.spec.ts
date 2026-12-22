@@ -18,8 +18,7 @@ test("creates, edits and deletes a note", async ({ page }) => {
   await expect(emptyMessage).toBeVisible();
 
   const noteUrl = await test.step("create", () =>
-    createNote(page, "Shopping list", "Buy oat milk"),
-  );
+    createNote(page, "Shopping list", "Buy oat milk"));
 
   await test.step("open from the dashboard", async () => {
     await page.getByRole("link", { name: "All notes" }).click();

@@ -32,7 +32,7 @@ test("shares a note publicly until sharing is disabled", async ({ page, browser 
     const response = await visitorPage.goto(url);
     expect(response?.status()).toBe(200);
     await expect(
-      visitorPage.getByRole("heading", { level: 1, name: "Party invitation", exact: true }),
+      visitorPage.getByRole("heading", { level: 1, name: "Party invitation", exact: true })
     ).toBeVisible();
     await expect(visitorPage.getByText("Bring your own snacks")).toBeVisible();
   }

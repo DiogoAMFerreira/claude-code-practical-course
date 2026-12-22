@@ -80,7 +80,7 @@ describe("ShareToggle", () => {
   it("asks to copy the URL manually when copying fails, and can be retried", async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(
-      new DOMException("Write permission denied.", "NotAllowedError"),
+      new DOMException("Write permission denied.", "NotAllowedError")
     );
     render(<ShareToggle noteId="n1" initialIsPublic initialSlug="abc" />);
 

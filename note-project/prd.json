@@ -15,7 +15,7 @@
       "Create notes table with foreign key on user_id and UNIQUE public_slug",
       "Create indexes on user_id, public_slug and is_public"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "database",

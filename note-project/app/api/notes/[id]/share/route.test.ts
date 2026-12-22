@@ -88,7 +88,12 @@ describe("POST /api/notes/:id/share", () => {
   it.each([true, false])(
     "returns 404 for another user's note and does not change it (isPublic: %s)",
     async (isPublic) => {
-      insertNote({ id: "n2", userId: "bob", isPublic: !isPublic, slug: isPublic ? null : "slug-1" });
+      insertNote({
+        id: "n2",
+        userId: "bob",
+        isPublic: !isPublic,
+        slug: isPublic ? null : "slug-1",
+      });
       const before = getNoteById("bob", "n2");
 
       const response = await shareNote("n2", JSON.stringify({ isPublic }));

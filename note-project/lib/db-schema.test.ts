@@ -66,13 +66,30 @@ it.each([
       "updatedAt TEXT!",
     ],
   ],
+  [
+    "notes",
+    [
+      "id TEXT PK",
+      "user_id TEXT!",
+      "title TEXT!",
+      "content_json TEXT!",
+      "is_public INTEGER!",
+      "public_slug TEXT",
+      "created_at TEXT!",
+      "updated_at TEXT!",
+    ],
+  ],
 ])("creates the %s table on startup", (table, expected) => {
   expect(columns(table)).toEqual(expected);
 });
 
-it.each(["session", "account"])("links %s to the user table", (table) => {
+it.each([
+  ["session", "userId"],
+  ["account", "userId"],
+  ["notes", "user_id"],
+])("links %s to the user table", (table, column) => {
   expect(query(`SELECT "from", "table", "to" FROM pragma_foreign_key_list(?)`, [table])).toEqual([
-    { from: "userId", table: "user", to: "id" },
+    { from: column, table: "user", to: "id" },
   ]);
 });
 
@@ -87,4 +104,42 @@ it("rejects duplicate emails and session tokens", () => {
 
   expect(() => addUser("u2")).toThrow(/UNIQUE/);
   expect(() => addSession("s2")).toThrow(/UNIQUE/);
+});
+
+it.each([
+  ["idx_notes_user_id", "user_id"],
+  ["idx_notes_public_slug", "public_slug"],
+  ["idx_notes_is_public", "is_public"],
+])("creates the index %s on notes(%s)", (index, column) => {
+  expect(
+    query("SELECT tbl_name FROM sqlite_master WHERE type = 'index' AND name = ?", [index])
+  ).toEqual([{ tbl_name: "notes" }]);
+  expect(query("SELECT name FROM pragma_index_info(?)", [index])).toEqual([{ name: column }]);
+});
+
+it("rejects notes of unknown users and duplicate public slugs", () => {
+  const addNote = (id: string, userId: string, slug: string | null) =>
+    run(
+      "INSERT INTO notes (id, user_id, title, content_json, public_slug) VALUES (?, ?, 'T', '{}', ?)",
+      [id, userId, slug]
+    );
+  run("INSERT INTO user (id, name, email) VALUES ('owner', 'O', 'owner@example.com')");
+
+  addNote("n1", "owner", "slug");
+  expect(() => addNote("n2", "owner", "slug")).toThrow(/UNIQUE/);
+  expect(() => addNote("n3", "nobody", null)).toThrow(/FOREIGN KEY/);
+
+  // Any number of notes can be unshared.
+  addNote("n4", "owner", null);
+  addNote("n5", "owner", null);
+});
+
+it("creates notes as private with timestamps by default", () => {
+  run("INSERT INTO user (id, name, email) VALUES ('author', 'A', 'author@example.com')");
+  run("INSERT INTO notes (id, user_id, title, content_json) VALUES ('d1', 'author', 'T', '{}')");
+
+  const timestamp = expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  expect(
+    query("SELECT is_public, public_slug, created_at, updated_at FROM notes WHERE id = 'd1'")
+  ).toEqual([{ is_public: 0, public_slug: null, created_at: timestamp, updated_at: timestamp }]);
 });
