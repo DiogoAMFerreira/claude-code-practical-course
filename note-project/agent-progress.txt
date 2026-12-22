@@ -3,7 +3,7 @@
 - Code is in WIP commit 1d532a2 (made by ralph.sh, not verified).
 - Not run: npm test, lint, build. The sandbox hides ~/.nvm (node/npm).
 - Iteration 2: re-read the code, looks complete. Same blocker, so no new task was started.
-- Iterations 3-9: node/npm and ../.git still hidden. No code changed, no new task started.
+- Iterations 3-10: node/npm and ../.git still hidden. No code changed, no new task started.
 - Agents cannot commit either: the sandbox hides the parent folder's .git.
 - Needs the user, in sandbox.filesystem of ~/.claude/settings.json (untested suggestion):
   allowRead ~/.nvm and ~/Code/Courses/ClaudeCode; allowWrite ~/Code/Courses/ClaudeCode/.git.
