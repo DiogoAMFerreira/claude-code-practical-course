@@ -22,12 +22,21 @@ export default function AuthForm({ isSignUp }: AuthFormProps) {
     setError("");
     setLoading(true);
 
-    const result = isSignUp
-      ? await authClient.signUp.email({ email, password, name })
-      : await authClient.signIn.email({ email, password });
+    try {
+      const result = isSignUp
+        ? await authClient.signUp.email({ email, password, name })
+        : await authClient.signIn.email({ email, password });
 
-    if (result.error) {
-      setError(result.error.message ?? "Something went wrong.");
+      if (result.error) {
+        setError(result.error.message ?? "Something went wrong.");
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // The client rejects when the server cannot be reached, for example when offline.
+      setError(
+        `Could not ${isSignUp ? "create the account" : "sign in"}. Check your connection and try again.`
+      );
       setLoading(false);
       return;
     }

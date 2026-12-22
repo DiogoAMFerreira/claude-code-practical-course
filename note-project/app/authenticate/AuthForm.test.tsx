@@ -57,6 +57,31 @@ describe("AuthForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong.");
   });
 
+  it.each([
+    { isSignUp: false, request: signIn, button: "Sign in", message: "Could not sign in." },
+    {
+      isSignUp: true,
+      request: signUp,
+      button: "Create account",
+      message: "Could not create the account.",
+    },
+  ])("recovers from a failed request: $button", async ({ isSignUp, request, button, message }) => {
+    request.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await submit(isSignUp);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Email")).toBeEnabled();
+    expect(screen.getByLabelText("Email")).toHaveValue(credentials.email);
+    expect(screen.getByLabelText("Password")).toHaveValue(credentials.password);
+
+    request.mockResolvedValueOnce({ error: null });
+    await userEvent.click(screen.getByRole("button", { name: button }));
+
+    expect(push).toHaveBeenCalledExactlyOnceWith("/dashboard");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("does not submit without a password", async () => {
     await submit(false, "");
     expect(signIn).not.toHaveBeenCalled();

@@ -45,6 +45,29 @@ test("rejects a wrong password", async ({ page }) => {
   await expectLoggedOut(page);
 });
 
+test("recovers from failed sign up and login requests", async ({ page, context }) => {
+  const user = newUser();
+  await page.goto("/authenticate?mode=signup");
+  await page.getByLabel("Name").fill(user.name);
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Could not create the account.")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expectDashboard(page);
+
+  await logOut(page);
+  await context.setOffline(true);
+  await submitLogin(page, user.email, user.password);
+  await expect(page.getByText("Could not sign in.")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expectDashboard(page);
+});
+
 test("redirects logged-out users from the dashboard", async ({ page }) => {
   await expectLoggedOut(page);
 });
