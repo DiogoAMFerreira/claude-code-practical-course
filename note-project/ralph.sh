@@ -19,6 +19,13 @@ MAX_ITERATIONS=$1
 PROGRESS_FILE="agent-progress.txt"
 PRD_FILE="prd.json"
 
+# Leftover changes are committed after each iteration, so don't mix in existing work
+if [ -n "$(git status --porcelain .)" ]; then
+  echo "Error: There are uncommitted changes. Commit or stash them first:"
+  git status --short .
+  exit 1
+fi
+
 # The prompt references the progress log, so make sure it exists
 touch "$PROGRESS_FILE"
 
@@ -48,7 +55,11 @@ Verify UI changes with Playwright MCP.
 Run checks (npm run build, npm run lint, npm test, npm run test:e2e --if-present).
 
 After each completed task:
-Mark passes=true in the prd.json file (for the completed task), update $PROGRESS_FILE, commit via Git.
+1. Mark passes=true in the prd.json file (for the completed task).
+2. Update $PROGRESS_FILE.
+3. Commit everything (code, prd.json and $PROGRESS_FILE) in ONE Git commit. Use a short message that describes the task. Only commit when all checks pass. Do not push.
+
+Work on only ONE task, then stop.
 
 When ALL tasks have passes=true, output: <complete>ALL_TASKS_DONE</complete>
 " 2>&1) || {
@@ -58,6 +69,15 @@ When ALL tasks have passes=true, output: <complete>ALL_TASKS_DONE</complete>
   }
 
   echo "$result"
+  echo ""
+
+  # Commit step: Claude should have committed already, this catches anything left over
+  if [ -n "$(git status --porcelain .)" ]; then
+    echo "⚠️  Uncommitted changes left, committing them as WIP. Review this commit!"
+    git add -A .
+    git commit -q -m "WIP: uncommitted changes from Ralph iteration $iteration"
+  fi
+  echo "📦 Last commit: $(git log -1 --format='%h %s')"
   echo ""
 
   # Check if all work is complete

@@ -634,6 +634,8 @@ git switch -c ralph
 bash ralph.sh 1
 ```
 
+Commit your own changes first, because the script doesn't start with uncommitted changes. Claude makes one commit per finished task. If it leaves something uncommitted, the script commits it with a message starting with `WIP:`, so check those commits carefully. Nothing is pushed.
+
 Start with 1 iteration and review the commit before running more. The loop stops when all tasks are done or when it reaches the maximum.
 
 If Claude should test the UI with Playwright, start `npm run dev` in another terminal first. Set `DB_PATH` to a test database, so your real notes are not changed.
