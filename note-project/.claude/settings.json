@@ -22,6 +22,9 @@
     "network": {
       "strictAllowlist": true,
       "allowedDomains": ["registry.npmjs.org", "fonts.googleapis.com", "fonts.gstatic.com"]
+    },
+    "filesystem": {
+      "allowRead": ["~/.nvm"]
     }
   }
 }
