@@ -454,7 +454,7 @@
       "Verify the 404 status is kept",
       "Verify npm test, npm run lint and npm run build pass"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "ui",

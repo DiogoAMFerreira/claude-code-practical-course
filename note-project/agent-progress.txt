@@ -325,3 +325,17 @@
 - Tip: to run one spec, use npm run test:e2e -- e2e/name.spec.ts; plain npx playwright test does not find the
   browser. Run it in parallel with lint and npm test.
 - Next: the not found page, then the header and loading state tasks.
+
+2026-12-22 - Add a not found page - DONE
+- app/not-found.tsx shows "Note not found or page does not exist" and a link to the home page. It is used
+  for unknown URLs and for every notFound() call; no page needed a change.
+- New e2e/not-found.spec.ts checks the page and the 404 status for an unknown URL, a missing note (view and
+  edit) and an unshared public note.
+- Warning for the loading state tasks: per the Next.js docs, loading.tsx starts streaming, so notFound()
+  after it returns status 200 instead of 404, and redirects happen in the client. The E2E tests expect 404
+  for /notes/[id] and /notes/[id]/edit, so they will likely fail; decide how to keep the status first.
+- npm test (242 passed), lint (0 problems), build (run by test:e2e) and test:e2e (15 permanent tests) pass.
+- Playwright MCP not used (earlier runs: it cannot reach a server in the sandbox); checked with the E2E tests
+  and a screenshot at 375px instead (deleted).
+- All reliability tasks are done.
+- Next: the header tasks (links when logged out first), then data-theme dark mode.
