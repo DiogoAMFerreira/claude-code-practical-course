@@ -1,0 +1,754 @@
+[
+  {
+    "category": "database",
+    "description": "Create better-auth tables on startup",
+    "steps": [
+      "Create user, session, account and verification tables if missing in lib/db.ts",
+      "Use the column names and types from SPEC.md section 5.1"
+    ],
+    "passes": true
+  },
+  {
+    "category": "database",
+    "description": "Create notes table with indexes on startup",
+    "steps": [
+      "Create notes table with foreign key on user_id and UNIQUE public_slug",
+      "Create indexes on user_id, public_slug and is_public"
+    ],
+    "passes": true
+  },
+  {
+    "category": "database",
+    "description": "Provide query, get and run helpers in lib/db.ts",
+    "steps": [
+      "Reuse one better-sqlite3 connection across hot reloads",
+      "Read the file path from DB_PATH"
+    ],
+    "passes": true
+  },
+  {
+    "category": "database",
+    "description": "Read notes through lib/notes.ts",
+    "steps": [
+      "Map database rows to the camelCase Note type",
+      "Implement getNotesByUser, getNoteById and getNoteByPublicSlug",
+      "Scope private reads by user_id and public reads by is_public = 1"
+    ],
+    "passes": true
+  },
+  {
+    "category": "auth",
+    "description": "Configure better-auth with email and password",
+    "steps": ["Create lib/auth.ts, lib/auth-client.ts and app/api/auth/[...all]/route.ts"],
+    "passes": true
+  },
+  {
+    "category": "auth",
+    "description": "Build sign up and login page",
+    "steps": [
+      "Switch modes on /authenticate with ?mode=signup",
+      "Show server errors in the form",
+      "Redirect to /dashboard on success and when already logged in"
+    ],
+    "passes": true
+  },
+  {
+    "category": "auth",
+    "description": "Add logout button",
+    "steps": ["Sign out and redirect to /authenticate"],
+    "passes": true
+  },
+  {
+    "category": "auth",
+    "description": "Protect private pages",
+    "steps": [
+      "Redirect logged-out users from /dashboard, /notes/new, /notes/[id] and /notes/[id]/edit"
+    ],
+    "passes": true
+  },
+  {
+    "category": "notes",
+    "description": "Create a note",
+    "steps": [
+      "Validate title and content on the server",
+      "Default the title to 'Untitled note'",
+      "Prevent duplicate notes on double click"
+    ],
+    "passes": true
+  },
+  {
+    "category": "notes",
+    "description": "List own notes on the dashboard",
+    "steps": [
+      "Show title, last updated date and shared status, newest first",
+      "Show a message when there are no notes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "notes",
+    "description": "View a note",
+    "steps": [
+      "Render TipTap JSON as React elements, allowing only safe link protocols",
+      "Return 404 for missing notes and notes of other users"
+    ],
+    "passes": true
+  },
+  {
+    "category": "notes",
+    "description": "Edit a note",
+    "steps": [
+      "Load title and content into the editor on /notes/[id]/edit",
+      "Save changes and update updated_at"
+    ],
+    "passes": true
+  },
+  {
+    "category": "notes",
+    "description": "Delete a note",
+    "steps": [
+      "Ask for confirmation in a dialog",
+      "Hard delete the note and redirect to /dashboard"
+    ],
+    "passes": true
+  },
+  {
+    "category": "editor",
+    "description": "Build TipTap editor with toolbar",
+    "steps": [
+      "Support bold, italic, H1-H3, paragraph, bullet list, inline code, code block and horizontal rule",
+      "Highlight the active formats"
+    ],
+    "passes": true
+  },
+  {
+    "category": "sharing",
+    "description": "Toggle public sharing of a note",
+    "steps": [
+      "Generate a random public slug when enabled and clear it when disabled",
+      "Show the public URL with a copy button"
+    ],
+    "passes": true
+  },
+  {
+    "category": "sharing",
+    "description": "Show public notes on /p/[slug]",
+    "steps": ["Render the note read-only without login", "Return 404 when the note is not shared"],
+    "passes": true
+  },
+  {
+    "category": "ui",
+    "description": "Build landing page",
+    "steps": ["Show sign up and log in links, or a dashboard link when logged in"],
+    "passes": true
+  },
+  {
+    "category": "testing",
+    "description": "Set up Vitest with unit tests",
+    "steps": [
+      "Run logic tests in Node with in-memory SQLite",
+      "Run component and page tests in jsdom"
+    ],
+    "passes": true
+  },
+  {
+    "category": "database",
+    "description": "Export getDb() from lib/db.ts",
+    "steps": [
+      "Add getDb() returning the existing singleton connection",
+      "Use it in query, get and run",
+      "Keep the db export used by lib/auth.ts working",
+      "Add a unit test that getDb() always returns the same connection",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Move note creation SQL into the repository",
+    "steps": [
+      "Add createNote(userId, { title, contentJson }) to lib/notes.ts and return the created Note",
+      "Call it from the createNote server action instead of running SQL there",
+      "Keep the behavior and the existing tests of the server action unchanged",
+      "Add unit tests for the repository function",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Move note update SQL into the repository",
+    "steps": [
+      "Add updateNote(userId, noteId, { title?, contentJson? }) to lib/notes.ts",
+      "Support partial updates and always set updated_at",
+      "Return the updated Note, or null if it does not exist or belongs to another user",
+      "Call it from the updateNote server action",
+      "Keep the behavior and the existing tests of the server action unchanged",
+      "Add unit tests including partial updates and ownership",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Move note deletion SQL into the repository",
+    "steps": [
+      "Add deleteNote(userId, noteId) to lib/notes.ts that returns whether a note was deleted",
+      "Call it from the deleteNote server action",
+      "Keep the behavior and the existing tests of the server action unchanged",
+      "Add unit tests including ownership",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Move public slug generation into its own helper",
+    "steps": [
+      "Create lib/public-slug.ts with a cryptographically random, URL-safe slug of at least 16 characters",
+      "Use it wherever a slug is generated today",
+      "Keep slugs of already shared notes unchanged",
+      "Add unit tests for length, characters and uniqueness",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Move sharing SQL into the repository",
+    "steps": [
+      "Add setNotePublic(userId, noteId, isPublic) to lib/notes.ts and return the updated Note or null",
+      "Keep the slug if already shared and clear it when sharing is disabled",
+      "Call it from the toggleNoteSharing server action",
+      "Keep the behavior and the existing tests of the server action unchanged",
+      "Add unit tests including ownership",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "database",
+    "description": "Stop loading note content for the dashboard list",
+    "steps": [
+      "Select only id, title, is_public and updated_at in getNotesByUser",
+      "Return a NoteSummary type without contentJson",
+      "Keep the dashboard output unchanged and update affected tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "auth",
+    "description": "Add a getCurrentUser() server helper",
+    "steps": [
+      "Create lib/session.ts with getCurrentUser() returning the logged-in user or null",
+      "Replace the repeated auth.api.getSession calls in pages, Header and server actions",
+      "Keep all redirects unchanged",
+      "Update test mocks where needed",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "auth",
+    "description": "Configure the better-auth base URL",
+    "steps": [
+      "Look up the current better-auth baseURL documentation",
+      "Add BETTER_AUTH_URL=http://localhost:3000 to .env.example and to the setup section of CLAUDE.md",
+      "Check that the app still starts when the variable is not set",
+      "Verify sign up, login and logout work with the variable set",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add GET /api/notes",
+    "steps": [
+      "Create app/api/notes/route.ts",
+      "Return 401 JSON when not logged in",
+      "Return id, title, isPublic and updatedAt of the user's notes, without contentJson",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add POST /api/notes",
+    "steps": [
+      "Add a POST handler to app/api/notes/route.ts, creating the file if needed",
+      "Return 401 JSON when not logged in",
+      "Accept optional title and contentJson (an object, not a string)",
+      "Return 400 JSON for a malformed body or invalid title or content",
+      "Default to 'Untitled note' and an empty TipTap document",
+      "Return 201 with the created note",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add GET /api/notes/:id",
+    "steps": [
+      "Create or extend app/api/notes/[id]/route.ts",
+      "Return 401 JSON when not logged in",
+      "Return 404 JSON when the note is missing or belongs to another user",
+      "Return 200 with the full note and contentJson as an object",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add PUT /api/notes/:id",
+    "steps": [
+      "Create or extend app/api/notes/[id]/route.ts",
+      "Return 401 JSON when not logged in",
+      "Return 404 JSON when the note is missing or belongs to another user",
+      "Return 400 JSON for a malformed body or invalid title or content",
+      "Accept title, contentJson or both",
+      "Return 200 with the updated note",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add DELETE /api/notes/:id",
+    "steps": [
+      "Create or extend app/api/notes/[id]/route.ts",
+      "Return 401 JSON when not logged in",
+      "Return 404 JSON when the note is missing or belongs to another user",
+      "Return 204 without a body on success",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "api",
+    "description": "Add POST /api/notes/:id/share",
+    "steps": [
+      "Create app/api/notes/[id]/share/route.ts",
+      "Return 401 JSON when not logged in",
+      "Return 404 JSON when the note is missing or belongs to another user",
+      "Return 400 JSON when isPublic is not a boolean",
+      "Return 200 with id, isPublic and publicSlug",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Handle corrupt note content in the viewer",
+    "steps": [
+      "Show 'This note could not be displayed' instead of crashing when contentJson is not a valid TipTap document",
+      "Keep the title and the note controls usable",
+      "Add unit tests for malformed JSON and a wrong document shape",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Handle corrupt note content on the edit page",
+    "steps": [
+      "Open the editor with an empty document and a visible warning when the stored contentJson is invalid",
+      "Do not overwrite the stored content until the user saves",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Recover from failed requests in ShareToggle",
+    "steps": [
+      "Catch a rejected toggleNoteSharing call, for example when offline",
+      "Show an error and enable the switch again",
+      "Keep redirects from the server action working",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Recover from failed clipboard access in ShareToggle",
+    "steps": [
+      "Catch a rejected or unavailable navigator.clipboard.writeText",
+      "Show a message asking the user to copy the URL manually",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Recover from failed requests in DeleteNoteButton",
+    "steps": [
+      "Catch a rejected deleteNote call, for example when offline",
+      "Show an error in the dialog and enable the buttons again",
+      "Keep the redirect after a successful delete working",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Recover from failed requests in the note forms",
+    "steps": [
+      "Catch a rejected createNote or updateNote call, for example when offline",
+      "Show an error and keep the title and content the user typed",
+      "Keep the redirect after a successful save working",
+      "Add unit tests for both forms",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Recover from failed requests in AuthForm",
+    "steps": [
+      "Catch a rejected sign in or sign up call, for example when offline",
+      "Show an error and enable the form again",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Handle failed logout",
+    "steps": [
+      "Stay on the page and show an error when signOut fails",
+      "Disable the button while signing out",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Add an error page",
+    "steps": [
+      "Create app/error.tsx with a short message and a 'Try again' button",
+      "Do not show internal error details",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "reliability",
+    "description": "Add a not found page",
+    "steps": [
+      "Create app/not-found.tsx saying 'Note not found or page does not exist' with a link to the home page",
+      "Verify it is shown for unknown URLs, missing notes and unshared public notes",
+      "Verify the 404 status is kept",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Add a loading state for the dashboard",
+    "steps": [
+      "Create app/dashboard/loading.tsx with a simple skeleton matching the page layout",
+      "Announce loading to screen readers",
+      "Verify redirects for logged-out users still work",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Add a loading state for the note page",
+    "steps": [
+      "Create app/notes/[id]/loading.tsx with a simple skeleton matching the page layout",
+      "Announce loading to screen readers",
+      "Verify redirects for logged-out users and 404 for missing notes still work",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Add a loading state for the edit page",
+    "steps": [
+      "Create app/notes/[id]/edit/loading.tsx with a simple skeleton matching the page layout",
+      "Announce loading to screen readers",
+      "Verify redirects for logged-out users and 404 for missing notes still work",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show login and sign up links in the header when logged out",
+    "steps": [
+      "Update app/components/Header.tsx to show both links without a session",
+      "Link the app name to / when logged out and to /dashboard when logged in",
+      "Verify the logged-in header is otherwise unchanged",
+      "Add unit tests by awaiting Header() and rendering the result",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show the user's name in the header",
+    "steps": [
+      "Show the name next to the logout button when logged in",
+      "Truncate long names so the layout does not break",
+      "Add a unit test",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show the header on the landing page",
+    "steps": [
+      "Render Header in app/page.tsx",
+      "Keep the main content centered and the existing links working",
+      "Do not add the header to /p/[slug]",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show the header on the authentication page",
+    "steps": [
+      "Render Header in app/authenticate/page.tsx",
+      "Keep the form centered without unnecessary scrolling",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Make dark mode controllable with a data-theme attribute",
+    "steps": [
+      "Look up class or attribute based dark mode in the Tailwind CSS v4 documentation",
+      "Support data-theme='light' and 'dark' on the html element in app/globals.css",
+      "Follow the system preference when the attribute is not set",
+      "Verify dark: utilities and the background and foreground variables switch together",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Add a theme toggle to the header",
+    "steps": [
+      "Requires the data-theme support in app/globals.css; do that task first",
+      "Create app/components/ThemeToggle.tsx that switches data-theme between light and dark",
+      "Give the button an accessible name",
+      "Add it to Header for logged-in and logged-out users",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Remember the selected theme",
+    "steps": [
+      "Requires ThemeToggle; do that task first",
+      "Store the choice and restore it on the next visit",
+      "Apply it before the first paint so the page does not flash",
+      "Avoid React hydration warnings",
+      "Follow the system preference when nothing is stored",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Extract a NoteList component",
+    "steps": [
+      "Move the list and the empty state from app/dashboard/page.tsx to app/components/NoteList.tsx",
+      "Accept notes with id, title, updatedAt and isPublic as props",
+      "Keep the output unchanged",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Handle long note titles",
+    "steps": [
+      "Verify a 255 character title without spaces does not cause horizontal scrolling on the dashboard, note page, public page and delete dialog",
+      "Wrap or truncate the title where needed",
+      "Keep the Edit and Delete buttons visible at 375px width",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Make the editor toolbar usable on small screens",
+    "steps": [
+      "Verify every toolbar button is reachable at 375px width without horizontal page scrolling",
+      "Make buttons at least 24x24 CSS pixels",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Label the note title and editor fields",
+    "steps": [
+      "Add accessible names to the title input and the TipTap editor in the new and edit forms",
+      "Keep the current look",
+      "Add unit tests that find both fields by their names",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Add a toast message component",
+    "steps": [
+      "Create a small toast provider in app/components and add it to app/layout.tsx",
+      "Announce messages to screen readers and hide them after a few seconds",
+      "Expose a function to show a message, without using it in features yet",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show a toast when sharing changes",
+    "steps": [
+      "Requires the toast component; do that task first",
+      "Show 'Note is now public' or 'Note is now private' after a successful toggle",
+      "Do not show it when the action fails",
+      "Add unit tests",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show a toast after saving a note",
+    "steps": [
+      "Requires the toast component; do that task first",
+      "Show 'Note saved' on the note page after creating or editing a note",
+      "Do not show it again when the page is reloaded",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "ui",
+    "description": "Show a toast after deleting a note",
+    "steps": [
+      "Requires the toast component; do that task first",
+      "Show 'Note deleted' on the dashboard after a delete",
+      "Do not show it again when the page is reloaded",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Set up Playwright for E2E tests",
+    "steps": [
+      "Look up the current Playwright documentation and install @playwright/test as a dev dependency",
+      "Create playwright.config.ts that starts the app on its own port with a temporary DB_PATH, never data/app.db",
+      "Handle that Next.js allows only one dev server per project folder, for example by testing the production build",
+      "Add a test:e2e script and one test that the landing page loads",
+      "Exclude e2e files from Vitest and ignore Playwright output in git",
+      "Add the command to CLAUDE.md",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Add E2E tests for sign up, login and logout",
+    "steps": [
+      "Requires the Playwright setup; do that task first",
+      "Create e2e/auth.spec.ts",
+      "Cover sign up, logout, login and a wrong password",
+      "Cover the redirect of logged-out users from /dashboard",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Add E2E test for creating, editing and deleting a note",
+    "steps": [
+      "Requires the Playwright setup; do that task first",
+      "Create e2e/notes.spec.ts",
+      "Cover the full flow from the dashboard and back, including cancelling the delete dialog",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Add E2E test for editor formatting",
+    "steps": [
+      "Requires the Playwright setup; do that task first",
+      "Create e2e/editor.spec.ts",
+      "Apply every toolbar format, save the note and check the rendered result",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Add E2E test for public sharing",
+    "steps": [
+      "Requires the Playwright setup; do that task first",
+      "Create e2e/sharing.spec.ts",
+      "Open the public URL in a browser context without login",
+      "Check that it returns 404 after sharing is disabled",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Add E2E test for note privacy between users",
+    "steps": [
+      "Requires the Playwright setup; do that task first",
+      "Create e2e/privacy.spec.ts",
+      "Check that a second user gets 404 on the view and edit pages of another user's note",
+      "Check that the note is not on the second user's dashboard",
+      "Verify npm run test:e2e passes",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Check notes list and note view performance",
+    "steps": [
+      "Measure /dashboard and /notes/[id] with 1000 notes in a temporary database, using a production build",
+      "Compare the server response time with the 300 ms target in SPEC.md",
+      "Fix the cause only if the target is missed",
+      "Record the numbers in the progress log",
+      "Verify npm test, npm run lint and npm run build pass"
+    ],
+    "passes": false
+  }
+]
