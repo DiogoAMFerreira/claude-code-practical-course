@@ -6,7 +6,7 @@
       "Create user, session, account and verification tables if missing in lib/db.ts",
       "Use the column names and types from SPEC.md section 5.1"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "database",

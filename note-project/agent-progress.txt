@@ -355,3 +355,18 @@
   page and E2E spec at 375px instead (deleted): links, logged-in header, no console errors. The dark mode
   screenshot was taken during the color transition, so the final dark colors were not checked by eye.
 - Next: the header on the landing page and the authentication page, then data-theme dark mode.
+
+2026-12-22 - Create better-auth tables on startup - DONE
+- The tables already existed and match SPEC.md section 5.1; lib/db-schema.test.ts now checks columns, foreign
+  keys and unique fields.
+- Fixed the open "database is locked" problem: with several processes opening a new database at once, the
+  switch to WAL can fail without waiting for the 5 second timeout. lib/db.ts now retries it for up to 5
+  seconds and creates all tables in one immediate transaction.
+- Measured with 6 synchronized processes and 150 new databases: 195 of 900 opens failed before, 0 of 900 after.
+- A failed startup now closes the connection and does not keep it in globalThis._db.
+- lib/db-startup.test.ts tests restart, retry and failure with a temporary database file.
+- npm test (254 passed), lint (0 problems), build and test:e2e (15 passed) pass.
+- No UI change, so no Playwright MCP check.
+- The schema in lib/db.ts also has the notes table and its indexes; that task only needs tests (indexes, foreign
+  key, unique public_slug), which can go in lib/db-schema.test.ts.
+- Next: audit the notes table task and the other early tasks, then the header tasks and data-theme dark mode.
