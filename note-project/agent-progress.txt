@@ -269,3 +269,13 @@
 - Playwright MCP cannot reach a server in the sandbox. Checked with a temporary E2E spec and a screenshot
   instead (both deleted): message shown without a clipboard, no page errors.
 - Next: failed requests in DeleteNoteButton, then note forms, AuthForm and logout.
+
+2026-12-22 - Recover from failed requests in DeleteNoteButton - DONE
+- handleDelete catches a rejected deleteNote call, shows an error in the dialog and enables the buttons
+  again. unstable_rethrow(err) comes first, so the redirect after a successful delete still works.
+- The buttons stay disabled during that redirect (no finally block), so a second click cannot delete again.
+- New E2E test in e2e/notes.spec.ts: offline error in the dialog, then retry and redirect to the dashboard.
+- npm test (233 passed), lint (0 problems), build (run by test:e2e) and test:e2e (10 passed) pass.
+- Playwright MCP cannot reach a server in the sandbox; checked with the E2E test and a screenshot instead.
+- Tip: keep the default 4 E2E workers; 6 workers were not faster (about 28 seconds either way).
+- Next: failed requests in the note forms, then AuthForm and logout.

@@ -65,3 +65,28 @@ test("creates, edits and deletes a note", async ({ page }) => {
     expect(response?.status()).toBe(404);
   });
 });
+
+test("recovers from a failed delete request", async ({ page, context }) => {
+  const dialog = page.getByRole("dialog");
+  const error = dialog.getByRole("alert");
+  const confirmButton = dialog.getByRole("button", { name: "Delete" });
+
+  await signUp(page, newUser());
+  await createNote(page, "Offline note", "Written on a train");
+  await page.getByRole("button", { name: "Delete" }).click();
+
+  await test.step("show an error when offline", async () => {
+    await context.setOffline(true);
+    await confirmButton.click();
+    await expect(error).toContainText("Could not delete the note");
+    await expect(confirmButton).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  });
+
+  await test.step("retry when online again", async () => {
+    await context.setOffline(false);
+    await confirmButton.click();
+    await expectDashboard(page);
+    await expect(page.getByText("No notes yet. Create one!")).toBeVisible();
+  });
+});

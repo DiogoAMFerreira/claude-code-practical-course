@@ -46,4 +46,18 @@ describe("DeleteNoteButton", () => {
     expect(within(dialog).getByRole("alert")).toHaveTextContent("Failed to delete note");
     expect(within(dialog).getByRole("button", { name: "Delete" })).toBeEnabled();
   });
+
+  it("shows an error and allows a retry when the request is rejected", async () => {
+    vi.mocked(deleteNote).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const { user, dialog } = await openDialog();
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("Could not delete the note");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeEnabled();
+
+    vi.mocked(deleteNote).mockReturnValueOnce(new Promise(() => {}));
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    expect(deleteNote).toHaveBeenCalledTimes(2);
+    expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
+  });
 });

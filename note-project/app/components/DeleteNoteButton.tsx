@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { deleteNote } from "@/app/actions/notes";
 
 interface DeleteNoteButtonProps {
@@ -16,9 +17,17 @@ export default function DeleteNoteButton({ noteId, noteTitle }: DeleteNoteButton
   async function handleDelete() {
     setPending(true);
     setError("");
-    const result = await deleteNote(noteId);
-    if (result?.error) {
-      setError(result.error);
+    try {
+      const result = await deleteNote(noteId);
+      if (result?.error) {
+        setError(result.error);
+        setPending(false);
+      }
+    } catch (err) {
+      // The redirect after a successful delete also rejects the call; Next.js has to handle it.
+      // The buttons stay disabled until the new page is shown.
+      unstable_rethrow(err);
+      setError("Could not delete the note. Check your connection and try again.");
       setPending(false);
     }
   }
