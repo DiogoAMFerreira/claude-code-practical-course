@@ -47,20 +47,16 @@ export async function updateNote(
   const validContent = validateContentJson(contentJson);
   if ("error" in validContent) return validContent;
 
-  const existing = get<{ id: string }>("SELECT id FROM notes WHERE id = ? AND user_id = ?", [
-    noteId,
-    session.user.id,
-  ]);
-  if (!existing) return { error: "Note not found" };
-
+  let note: notes.Note | null;
   try {
-    run(
-      `UPDATE notes SET title = ?, content_json = ?, updated_at = ? WHERE id = ? AND user_id = ?`,
-      [validTitle.value, validContent.value, new Date().toISOString(), noteId, session.user.id]
-    );
+    note = notes.updateNote(session.user.id, noteId, {
+      title: validTitle.value,
+      contentJson: validContent.value,
+    });
   } catch {
     return { error: "Failed to update note" };
   }
+  if (!note) return { error: "Note not found" };
 
   redirect(`/notes/${noteId}`);
 }

@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { insertNote, resetDb } from "@/test/db";
-import { createNote, getNoteById, getNoteByPublicSlug, getNotesByUser } from "./notes";
+import {
+  createNote,
+  getNoteById,
+  getNoteByPublicSlug,
+  getNotesByUser,
+  updateNote,
+} from "./notes";
 
 beforeEach(resetDb);
 
@@ -23,6 +29,39 @@ describe("createNote", () => {
     expect(first.id).not.toBe(second.id);
     expect(getNotesByUser("alice")).toHaveLength(2);
     expect(getNoteById("bob", first.id)).toBeNull();
+  });
+});
+
+describe("updateNote", () => {
+  const OLD = "2025-01-01T00:00:00.000Z";
+  const contentJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
+
+  it.each([
+    ["title and content", { title: "New", contentJson }],
+    ["only the title", { title: "New" }],
+    ["only the content", { contentJson }],
+    ["only the timestamp when no field is given", {}],
+  ])("updates %s and returns the stored note", (_name, data) => {
+    insertNote({ id: "n1", title: "Original", isPublic: true, slug: "slug", updatedAt: OLD });
+    insertNote({ id: "n2", title: "Other", updatedAt: OLD });
+    const before = getNoteById("alice", "n1")!;
+    const other = getNoteById("alice", "n2");
+
+    const note = updateNote("alice", "n1", data)!;
+
+    expect(note).toEqual({ ...before, ...data, updatedAt: note.updatedAt });
+    expect(note.updatedAt > OLD).toBe(true);
+    expect(getNoteById("alice", "n1")).toEqual(note);
+    expect(getNoteById("alice", "n2")).toEqual(other);
+  });
+
+  it("returns null for a missing note or another user's note and changes nothing", () => {
+    insertNote({ id: "bobs", userId: "bob" });
+    const before = getNoteById("bob", "bobs");
+
+    expect(updateNote("alice", "bobs", { title: "Hacked" })).toBeNull();
+    expect(updateNote("alice", "missing", { title: "New" })).toBeNull();
+    expect(getNoteById("bob", "bobs")).toEqual(before);
   });
 });
 

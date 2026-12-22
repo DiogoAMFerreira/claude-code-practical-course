@@ -17,3 +17,12 @@
 - run() returns nothing; deleteNote will need another way to tell whether a row was deleted.
 - npm test (130 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
 - Next: move note update SQL into lib/notes.ts, then delete, slug helper and sharing.
+
+2026-12-22 - Move note update SQL into the repository - DONE
+- updateNote(userId, noteId, { title?, contentJson? }) in lib/notes.ts: one UPDATE with COALESCE for
+  partial updates, always sets updated_at, then re-reads the note (null if missing or not owned).
+- The updateNote action no longer checks existence first; it returns "Note not found" on null.
+- npm test (135 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check.
+- Next: move note deletion SQL into lib/notes.ts (run() returns nothing, see above), then slug helper
+  and sharing.

@@ -59,6 +59,24 @@ export function createNote(
   return note;
 }
 
+/**
+ * Changes only the given fields. Returns null if the user has no such note.
+ * The caller validates the title and content.
+ */
+export function updateNote(
+  userId: string,
+  noteId: string,
+  { title, contentJson }: Partial<Pick<Note, "title" | "contentJson">>
+): Note | null {
+  run(
+    `UPDATE notes
+     SET title = COALESCE(?, title), content_json = COALESCE(?, content_json), updated_at = ?
+     WHERE id = ? AND user_id = ?`,
+    [title ?? null, contentJson ?? null, new Date().toISOString(), noteId, userId]
+  );
+  return getNoteById(userId, noteId);
+}
+
 export function getNotesByUser(userId: string): Note[] {
   const rows = query<NoteRow>("SELECT * FROM notes WHERE user_id = ? ORDER BY updated_at DESC", [
     userId,
