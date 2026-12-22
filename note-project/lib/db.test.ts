@@ -30,3 +30,14 @@ it("run returns the number of changed rows", () => {
   expect(run("UPDATE user SET name = ? WHERE id = ?", ["New", "u2"])).toBe(1);
   expect(run("DELETE FROM user WHERE id = ?", ["missing"])).toBe(0);
 });
+
+it("query and get bind parameters and handle no match", () => {
+  const name = "Robert'); DROP TABLE user; --";
+  run("INSERT INTO user (id, name, email) VALUES (?, ?, ?)", ["u3", name, "u3@example.com"]);
+  const sql = "SELECT id FROM user WHERE name = ?";
+
+  expect(query(sql, [name])).toEqual([{ id: "u3" }]);
+  expect(get(sql, [name])).toEqual({ id: "u3" });
+  expect(query(sql, ["missing"])).toEqual([]);
+  expect(get(sql, ["missing"])).toBeUndefined();
+});

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
@@ -32,6 +32,13 @@ function failPragma(code: string, times: number) {
     return original.apply(this, args);
   });
 }
+
+it("opens the database file from DB_PATH", async () => {
+  const { getDb } = await import("./db");
+
+  expect(getDb().name).toBe(path.join(dir, "app.db"));
+  expect(existsSync(path.join(dir, "app.db"))).toBe(true);
+});
 
 it("keeps existing data when the app starts again", async () => {
   const first = await import("./db");

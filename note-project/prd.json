@@ -24,7 +24,7 @@
       "Reuse one better-sqlite3 connection across hot reloads",
       "Read the file path from DB_PATH"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "database",
