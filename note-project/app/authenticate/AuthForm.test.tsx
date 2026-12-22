@@ -100,4 +100,17 @@ describe("AuthForm", () => {
     rerender(<AuthForm isSignUp={false} />);
     expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "?mode=signup");
   });
+
+  it("clears the error but keeps the email when switching modes", async () => {
+    signIn.mockResolvedValue({ error: { message: "Invalid email or password" } });
+    await submit(false);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    const link = screen.getByRole("link", { name: "Sign up" });
+    link.addEventListener("click", (event) => event.preventDefault()); // jsdom cannot navigate
+    await userEvent.click(link);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toHaveValue(credentials.email);
+  });
 });

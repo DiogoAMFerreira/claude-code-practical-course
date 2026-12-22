@@ -144,14 +144,22 @@ export default function AuthForm({ isSignUp }: AuthFormProps) {
           {isSignUp ? (
             <>
               Already have an account?{" "}
-              <Link href="?mode=signin" className="font-medium text-blue-600 hover:underline">
+              <Link
+                href="?mode=signin"
+                onClick={() => setError("")}
+                className="font-medium text-blue-600 hover:underline"
+              >
                 Sign in
               </Link>
             </>
           ) : (
             <>
               Don&apos;t have an account?{" "}
-              <Link href="?mode=signup" className="font-medium text-blue-600 hover:underline">
+              <Link
+                href="?mode=signup"
+                onClick={() => setError("")}
+                className="font-medium text-blue-600 hover:underline"
+              >
                 Sign up
               </Link>
             </>

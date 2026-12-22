@@ -50,7 +50,7 @@
       "Show server errors in the form",
       "Redirect to /dashboard on success and when already logged in"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "auth",

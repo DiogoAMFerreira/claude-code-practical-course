@@ -93,3 +93,46 @@ test("stays logged in when logout fails", async ({ page, context }) => {
 test("redirects logged-out users from the dashboard", async ({ page }) => {
   await expectLoggedOut(page);
 });
+
+test("switches between sign up and login", async ({ page }) => {
+  const user = newUser();
+  await page.goto("/authenticate");
+  await submitLogin(page, user.email, user.password);
+  const error = page.getByText("Invalid email or password");
+  await expect(error).toBeVisible();
+
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL("/authenticate?mode=signup");
+  await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
+  await expect(page.getByLabel("Name")).toBeVisible();
+  await expect(error).toBeHidden();
+  await expect(page.getByLabel("Email")).toHaveValue(user.email);
+
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
+  await expect(page.getByLabel("Name")).toBeHidden();
+});
+
+test("rejects a sign up with an email that is already used", async ({ page }) => {
+  const user = newUser();
+  await signUp(page, user);
+  await logOut(page);
+
+  await page.goto("/authenticate?mode=signup");
+  await page.getByLabel("Name").fill(user.name);
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page.getByText("User already exists")).toBeVisible();
+  await expectLoggedOut(page);
+});
+
+test("redirects logged-in users to the dashboard", async ({ page }) => {
+  await signUp(page, newUser());
+
+  for (const url of ["/authenticate", "/authenticate?mode=signup"]) {
+    await page.goto(url);
+    await expectDashboard(page);
+  }
+});
