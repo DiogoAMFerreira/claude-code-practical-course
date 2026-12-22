@@ -86,4 +86,25 @@ describe("NoteViewer", () => {
     expect(renderDoc({ type: "mystery" })).toHaveTextContent(/^$/);
     expect(renderDoc()).toHaveTextContent(/^$/);
   });
+
+  it.each([
+    ["malformed JSON", '{"type":"doc"'],
+    ["an empty string", ""],
+    ["null", "null"],
+    ["an array", "[]"],
+    ["another root node", '{"type":"paragraph","content":[]}'],
+    ["content that is not a list", '{"type":"doc","content":"text"}'],
+    ["a null child node", '{"type":"doc","content":[null]}'],
+    [
+      "text that is not a string",
+      '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":{}}]}]}',
+    ],
+    [
+      "marks that are not a list",
+      '{"type":"doc","content":[{"type":"text","text":"x","marks":{}}]}',
+    ],
+  ])("shows a message for %s", (_name, contentJson) => {
+    render(<NoteViewer contentJson={contentJson} />);
+    expect(screen.getByText("This note could not be displayed")).toBeInTheDocument();
+  });
 });

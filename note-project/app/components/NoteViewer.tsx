@@ -1,18 +1,6 @@
 import { ReactNode } from "react";
 import { getSafeHref } from "@/lib/safe-href";
-
-interface TipTapMark {
-  type: string;
-  attrs?: Record<string, unknown>;
-}
-
-interface TipTapNode {
-  type: string;
-  text?: string;
-  marks?: TipTapMark[];
-  attrs?: Record<string, unknown>;
-  content?: TipTapNode[];
-}
+import { parseTipTapDocument, type TipTapNode } from "@/lib/tiptap-document";
 
 interface NoteViewerProps {
   contentJson: string;
@@ -147,6 +135,11 @@ function renderNode(node: TipTapNode, index: number): ReactNode {
 }
 
 export default function NoteViewer({ contentJson }: NoteViewerProps) {
-  const doc: TipTapNode = JSON.parse(contentJson);
+  const doc = parseTipTapDocument(contentJson);
+  if (!doc)
+    return (
+      <p className="text-neutral-600 dark:text-neutral-400">This note could not be displayed</p>
+    );
+
   return <div className="max-w-none">{renderNode(doc, 0)}</div>;
 }

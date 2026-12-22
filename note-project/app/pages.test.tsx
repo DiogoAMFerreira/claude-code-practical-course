@@ -88,6 +88,17 @@ it("note page shows the note with its controls", async () => {
   expect(screen.getByRole("link", { name: "All notes" })).toHaveAttribute("href", "/dashboard");
 });
 
+it("note page keeps the title and controls when the content is corrupt", async () => {
+  insertNote({ id: "n1", title: "Broken", contentJson: "{nope" });
+  render(await NotePage(noteProps("n1")));
+
+  expect(screen.getByText("This note could not be displayed")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Broken" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Edit" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+  expect(screen.getByRole("switch")).toBeEnabled();
+});
+
 describe("public note page", () => {
   it("shows a shared note read-only without a session", async () => {
     getSession.mockResolvedValue(null);
