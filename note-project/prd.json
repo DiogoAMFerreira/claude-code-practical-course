@@ -34,7 +34,7 @@
       "Implement getNotesByUser, getNoteById and getNoteByPublicSlug",
       "Scope private reads by user_id and public reads by is_public = 1"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "auth",

@@ -387,3 +387,12 @@
 - No UI change, so no Playwright MCP check.
 - Tip: run lint, npm test and test:e2e in parallel in one command (about 30 seconds in total).
 - Next: audit the reads in lib/notes.ts, then the auth tasks, the header tasks and data-theme dark mode.
+
+2026-12-22 - Read notes through lib/notes.ts - DONE
+- Audit only: the row mapping, getNotesByUser, getNoteById and getNoteByPublicSlug already existed, are scoped
+  by user_id or is_public = 1, and are covered by lib/notes.test.ts. No code or test change.
+- All SQL on the notes table outside of tests is in lib/notes.ts (plus the schema in lib/db.ts).
+- npm test (263 passed), lint (0 problems), build (run by test:e2e) and test:e2e (15 passed) pass.
+- No UI change, so no Playwright MCP check.
+- All database tasks are done.
+- Next: audit the auth tasks (better-auth config first), then the header tasks and data-theme dark mode.
