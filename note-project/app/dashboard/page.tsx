@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Header from "@/app/components/Header";
@@ -7,10 +6,10 @@ import PublicBadge from "@/app/components/PublicBadge";
 import { getNotesByUser } from "@/lib/notes";
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/authenticate");
+  const user = await getCurrentUser();
+  if (!user) redirect("/authenticate");
 
-  const notes = getNotesByUser(session.user.id);
+  const notes = getNotesByUser(user.id);
 
   return (
     <>

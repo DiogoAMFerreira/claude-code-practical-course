@@ -61,3 +61,14 @@
 - No UI change, so no Playwright check; the dashboard tests in app/pages.test.tsx pass unmodified.
 - Tip: npm test, lint and build are independent; run them in parallel to save time.
 - Next: getCurrentUser() in lib/session.ts, then the API routes.
+
+2026-12-22 - Add a getCurrentUser() server helper - DONE
+- getCurrentUser() in lib/session.ts returns the logged-in user or null; used by all pages, Header and
+  the server actions. Only lib/session.ts calls auth.api.getSession now.
+- Existing test mocks (lib/auth and next/headers) still work unchanged; added lib/session.test.ts.
+- npm test (149 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check. Checked redirects, sign up and logged-in pages with curl
+  against a production build with a temporary DB_PATH.
+- Tip: in the sandbox, start the server and curl it in one command (curl --noproxy '*'), and use
+  mktemp -d for logs, since $TMPDIR is shared.
+- Next: better-auth base URL (BETTER_AUTH_URL), then GET /api/notes.

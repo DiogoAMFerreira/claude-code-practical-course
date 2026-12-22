@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getCurrentUser } from "@/lib/session";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import Header from "@/app/components/Header";
@@ -14,11 +13,11 @@ interface NotePageProps {
 }
 
 export default async function NotePage({ params }: NotePageProps) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/authenticate");
+  const user = await getCurrentUser();
+  if (!user) redirect("/authenticate");
 
   const { id } = await params;
-  const note = getNoteById(session.user.id, id);
+  const note = getNoteById(user.id, id);
   if (!note) notFound();
 
   return (

@@ -1,10 +1,9 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getCurrentUser } from "@/lib/session";
 import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 
 export default async function Header() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const user = await getCurrentUser();
 
   return (
     <header className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
@@ -14,7 +13,7 @@ export default async function Header() {
       >
         NextNotes
       </Link>
-      {session && <LogoutButton />}
+      {user && <LogoutButton />}
     </header>
   );
 }

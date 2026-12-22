@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getCurrentUser } from "@/lib/session";
 import { redirect, notFound } from "next/navigation";
 import Header from "@/app/components/Header";
 import EditNoteForm from "./EditNoteForm";
@@ -10,11 +9,11 @@ interface EditNotePageProps {
 }
 
 export default async function EditNotePage({ params }: EditNotePageProps) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/authenticate");
+  const user = await getCurrentUser();
+  if (!user) redirect("/authenticate");
 
   const { id } = await params;
-  const note = getNoteById(session.user.id, id);
+  const note = getNoteById(user.id, id);
   if (!note) notFound();
 
   return (
