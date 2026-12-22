@@ -37,3 +37,25 @@ export async function expectDashboard(page: Page) {
   await expect(page).toHaveURL("/dashboard");
   await expect(page.getByRole("heading", { level: 1, name: "My Notes" })).toBeVisible();
 }
+
+export async function fillNote(page: Page, title: string, content: string) {
+  // The editor only exists after hydration, so filling it first keeps React from resetting the title.
+  await page.getByRole("textbox", { name: "Note content" }).fill(content);
+  await page.getByRole("textbox", { name: "Title" }).fill(title);
+}
+
+export async function expectNote(page: Page, title: string, content: string) {
+  await expect(page).toHaveURL(/\/notes\/(?!new$)[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+  await expect(page.getByRole("paragraph").filter({ hasText: content })).toBeVisible();
+}
+
+/** Creates a note starting from the dashboard and returns the URL of its page. */
+export async function createNote(page: Page, title: string, content: string) {
+  await page.getByRole("link", { name: "New Note" }).click();
+  await expect(page).toHaveURL("/notes/new");
+  await fillNote(page, title, content);
+  await page.getByRole("button", { name: "Save Note" }).click();
+  await expectNote(page, title, content);
+  return page.url();
+}

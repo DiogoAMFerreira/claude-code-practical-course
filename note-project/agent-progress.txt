@@ -193,3 +193,15 @@
   --repeat-each=5, 25 passed) pass.
 - No UI change, so no Playwright MCP check.
 - Next: E2E tests for privacy between users, public sharing and editor formatting.
+
+2026-12-22 - Add E2E test for note privacy between users - DONE
+- e2e/privacy.spec.ts: a second user gets 404 on the view and edit pages of another user's note, the 404
+  pages do not contain its title or content, and the second user's dashboard lists only their own note.
+- createNote(), fillNote() and expectNote() moved from e2e/notes.spec.ts to e2e/fixtures.ts for reuse.
+- For a second user, use browser.newContext(): it has its own cookies but inherits the use options,
+  including the x-forwarded-for header. Both users share one IP, so at most 3 sign ups per test.
+- npm test (213 passed), lint (0 problems), build (run by test:e2e) and test:e2e (6 tests, run with
+  --repeat-each=5, 30 passed) pass.
+- No UI change, so no Playwright MCP check.
+- Tip: run lint, npm test and test:e2e in parallel in one command.
+- Next: E2E tests for public sharing and editor formatting, then the reliability tasks.

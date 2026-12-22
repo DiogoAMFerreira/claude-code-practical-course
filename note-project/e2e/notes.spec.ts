@@ -1,19 +1,13 @@
-import type { Page } from "@playwright/test";
-import { expect, expectDashboard, newUser, signUp, test } from "./fixtures";
-
-const NOTE_URL = /\/notes\/(?!new$)[^/]+$/;
-
-async function fillNote(page: Page, title: string, content: string) {
-  // The editor only exists after hydration, so filling it first keeps React from resetting the title.
-  await page.getByRole("textbox", { name: "Note content" }).fill(content);
-  await page.getByRole("textbox", { name: "Title" }).fill(title);
-}
-
-async function expectNote(page: Page, title: string, content: string) {
-  await expect(page).toHaveURL(NOTE_URL);
-  await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
-  await expect(page.getByRole("paragraph").filter({ hasText: content })).toBeVisible();
-}
+import {
+  createNote,
+  expect,
+  expectDashboard,
+  expectNote,
+  fillNote,
+  newUser,
+  signUp,
+  test,
+} from "./fixtures";
 
 test("creates, edits and deletes a note", async ({ page }) => {
   const emptyMessage = page.getByText("No notes yet. Create one!");
@@ -23,14 +17,9 @@ test("creates, edits and deletes a note", async ({ page }) => {
   await signUp(page, newUser());
   await expect(emptyMessage).toBeVisible();
 
-  await test.step("create", async () => {
-    await page.getByRole("link", { name: "New Note" }).click();
-    await expect(page).toHaveURL("/notes/new");
-    await fillNote(page, "Shopping list", "Buy oat milk");
-    await page.getByRole("button", { name: "Save Note" }).click();
-    await expectNote(page, "Shopping list", "Buy oat milk");
-  });
-  const noteUrl = page.url();
+  const noteUrl = await test.step("create", () =>
+    createNote(page, "Shopping list", "Buy oat milk"),
+  );
 
   await test.step("open from the dashboard", async () => {
     await page.getByRole("link", { name: "All notes" }).click();
