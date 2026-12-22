@@ -43,3 +43,12 @@
 - npm test (141 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
 - No UI change, so no Playwright check.
 - Next: move sharing SQL into lib/notes.ts (setNotePublic), using generatePublicSlug() there.
+
+2026-12-22 - Move sharing SQL into the repository - DONE
+- setNotePublic(userId, noteId, isPublic) in lib/notes.ts keeps an existing slug (COALESCE), clears it
+  when unsharing, always sets updated_at and re-reads the note (null if missing or not owned).
+- The toggleNoteSharing action calls it; app/actions/notes.ts no longer contains any SQL.
+- npm test (146 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check.
+- Next: NoteSummary for getNotesByUser (many tests use getNotesByUser to read full notes), then
+  getCurrentUser() in lib/session.ts, then the API routes.

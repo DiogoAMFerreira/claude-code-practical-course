@@ -1,4 +1,5 @@
 import { get, query, run } from "./db";
+import { generatePublicSlug } from "./public-slug";
 
 export type Note = {
   id: string;
@@ -74,6 +75,30 @@ export function updateNote(
      WHERE id = ? AND user_id = ?`,
     [title ?? null, contentJson ?? null, new Date().toISOString(), noteId, userId]
   );
+  return getNoteById(userId, noteId);
+}
+
+/**
+ * Shares or unshares a note. An already shared note keeps its slug, and unsharing clears it.
+ * Returns null if the user has no such note.
+ */
+export function setNotePublic(userId: string, noteId: string, isPublic: boolean): Note | null {
+  const now = new Date().toISOString();
+  if (isPublic) {
+    run(
+      `UPDATE notes
+       SET is_public = 1, public_slug = COALESCE(public_slug, ?), updated_at = ?
+       WHERE id = ? AND user_id = ?`,
+      [generatePublicSlug(), now, noteId, userId]
+    );
+  } else {
+    run(
+      `UPDATE notes
+       SET is_public = 0, public_slug = NULL, updated_at = ?
+       WHERE id = ? AND user_id = ?`,
+      [now, noteId, userId]
+    );
+  }
   return getNoteById(userId, noteId);
 }
 

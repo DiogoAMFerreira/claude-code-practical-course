@@ -1,10 +1,8 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { run, get } from "@/lib/db";
 import { DEFAULT_TITLE, validateContentJson, validateTitle } from "@/lib/note-validation";
 import * as notes from "@/lib/notes";
-import { generatePublicSlug } from "@/lib/public-slug";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -69,36 +67,15 @@ export async function toggleNoteSharing(
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/authenticate");
 
-  const existing = get<{ id: string; public_slug: string | null }>(
-    "SELECT id, public_slug FROM notes WHERE id = ? AND user_id = ?",
-    [noteId, session.user.id]
-  );
-  if (!existing) return { error: "Note not found" };
-
-  const now = new Date().toISOString();
-
-  if (isPublic) {
-    const slug = existing.public_slug ?? generatePublicSlug();
-    try {
-      run(
-        "UPDATE notes SET is_public = 1, public_slug = ?, updated_at = ? WHERE id = ? AND user_id = ?",
-        [slug, now, noteId, session.user.id]
-      );
-    } catch {
-      return { error: "Failed to update sharing" };
-    }
-    return { isPublic: true, publicSlug: slug };
-  } else {
-    try {
-      run(
-        "UPDATE notes SET is_public = 0, public_slug = NULL, updated_at = ? WHERE id = ? AND user_id = ?",
-        [now, noteId, session.user.id]
-      );
-    } catch {
-      return { error: "Failed to update sharing" };
-    }
-    return { isPublic: false, publicSlug: null };
+  let note: notes.Note | null;
+  try {
+    note = notes.setNotePublic(session.user.id, noteId, isPublic);
+  } catch {
+    return { error: "Failed to update sharing" };
   }
+  if (!note) return { error: "Note not found" };
+
+  return { isPublic: note.isPublic, publicSlug: note.publicSlug };
 }
 
 export async function deleteNote(noteId: string): Promise<{ error: string } | void> {

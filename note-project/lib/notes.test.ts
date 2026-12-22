@@ -6,6 +6,7 @@ import {
   getNoteById,
   getNoteByPublicSlug,
   getNotesByUser,
+  setNotePublic,
   updateNote,
 } from "./notes";
 
@@ -64,6 +65,58 @@ describe("updateNote", () => {
     expect(updateNote("alice", "missing", { title: "New" })).toBeNull();
     expect(getNoteById("bob", "bobs")).toEqual(before);
   });
+});
+
+describe("setNotePublic", () => {
+  const OLD = "2025-01-01T00:00:00.000Z";
+
+  it("shares only the given note under a new slug and returns the stored note", () => {
+    insertNote({ id: "n1", updatedAt: OLD });
+    insertNote({ id: "n2", updatedAt: OLD });
+    const before = getNoteById("alice", "n1")!;
+    const other = getNoteById("alice", "n2");
+
+    const note = setNotePublic("alice", "n1", true)!;
+
+    expect(note).toEqual({
+      ...before,
+      isPublic: true,
+      publicSlug: expect.stringMatching(/^[A-Za-z0-9_-]{16,}$/),
+      updatedAt: note.updatedAt,
+    });
+    expect(note.updatedAt > OLD).toBe(true);
+    expect(getNoteByPublicSlug(note.publicSlug!)).toEqual(note);
+    expect(getNoteById("alice", "n2")).toEqual(other);
+  });
+
+  it("keeps the slug when the note is already shared", () => {
+    insertNote({ id: "n1", isPublic: true, slug: "existing" });
+    expect(setNotePublic("alice", "n1", true)?.publicSlug).toBe("existing");
+  });
+
+  it("clears the slug when unsharing and creates a new one when sharing again", () => {
+    insertNote({ id: "n1", isPublic: true, slug: "existing", updatedAt: OLD });
+
+    const note = setNotePublic("alice", "n1", false)!;
+    expect(note).toMatchObject({ isPublic: false, publicSlug: null });
+    expect(note.updatedAt > OLD).toBe(true);
+    expect(getNoteById("alice", "n1")).toEqual(note);
+    expect(getNoteByPublicSlug("existing")).toBeNull();
+
+    expect(setNotePublic("alice", "n1", true)?.publicSlug).not.toBe("existing");
+  });
+
+  it.each([true, false])(
+    "returns null for a missing or another user's note and changes nothing (isPublic: %s)",
+    (isPublic) => {
+      insertNote({ id: "bobs", userId: "bob", isPublic: !isPublic, slug: isPublic ? null : "bob" });
+      const before = getNoteById("bob", "bobs");
+
+      expect(setNotePublic("alice", "bobs", isPublic)).toBeNull();
+      expect(setNotePublic("alice", "missing", isPublic)).toBeNull();
+      expect(getNoteById("bob", "bobs")).toEqual(before);
+    }
+  );
 });
 
 describe("deleteNote", () => {
