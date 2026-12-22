@@ -107,3 +107,13 @@
   temporary database.
 - Tip: run npm test, lint and build at the same time in one command, they are independent.
 - Next: GET /api/notes/:id in app/api/notes/[id]/route.ts, then PUT, DELETE and share.
+
+2026-12-22 - Add GET /api/notes/:id - DONE
+- app/api/notes/[id]/route.ts returns the full note with contentJson as an object; 404
+  {"error":"Note not found"} for missing notes and notes of other users, 401 when logged out.
+- Corrupt stored content returns 500 {"error":"Failed to load note"}, like a database error.
+- app/api/notes/[id]/route.test.ts has a context(id) helper to reuse for the PUT and DELETE tests.
+- npm test (174 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check. Checked 200, 401 and 404 (missing, other user) with curl on a
+  production build with a temporary database.
+- Next: PUT /api/notes/:id (same file; body checks can be shared with POST /api/notes), then DELETE and share.
