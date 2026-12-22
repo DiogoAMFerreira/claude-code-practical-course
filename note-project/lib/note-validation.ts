@@ -1,4 +1,5 @@
 export const DEFAULT_TITLE = "Untitled note";
+export const DEFAULT_CONTENT_JSON = JSON.stringify({ type: "doc", content: [] });
 export const MAX_TITLE_LENGTH = 255;
 
 type Result = { value: string } | { error: string };

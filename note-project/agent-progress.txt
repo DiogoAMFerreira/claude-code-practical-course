@@ -94,3 +94,16 @@
 - No UI change, so no Playwright check. Checked 401, empty list and one note with curl on a production
   build with a temporary database.
 - Next: POST /api/notes (same file; validateTitle/validateContentJson in lib/note-validation.ts).
+
+2026-12-22 - Add POST /api/notes - DONE
+- POST in app/api/notes/route.ts returns 201 with the full note and contentJson as an object; use the
+  same response shape in GET and PUT /api/notes/:id. Errors are { error } with 400, 401 or 500.
+- Validation reuses lib/note-validation.ts (new DEFAULT_CONTENT_JSON there). A blank title becomes
+  "Untitled note", as in the server action; null or non-string titles are rejected.
+- The content must have a "content" array, as in the server action, so the shortened example
+  { "type": "doc" } in SPEC.md is rejected with 400.
+- npm test (168 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check. Checked 201, 400 and 401 with curl on a production build with a
+  temporary database.
+- Tip: run npm test, lint and build at the same time in one command, they are independent.
+- Next: GET /api/notes/:id in app/api/notes/[id]/route.ts, then PUT, DELETE and share.

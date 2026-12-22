@@ -286,7 +286,7 @@
       "Add unit tests",
       "Verify npm test, npm run lint and npm run build pass"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "api",
