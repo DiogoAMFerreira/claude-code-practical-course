@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as db from "@/lib/db";
 import { getNoteById } from "@/lib/notes";
 import { insertNote, resetDb } from "@/test/db";
-import { GET, PUT } from "./route";
+import { DELETE, GET, PUT } from "./route";
 
 const { getSession } = vi.hoisted(() => ({ getSession: vi.fn() }));
 
@@ -97,7 +97,10 @@ describe("PUT /api/notes/:id", () => {
   const DOC = { type: "doc", content: [{ type: "paragraph" }] };
 
   function putNote(id: string, body: string) {
-    return PUT(new Request(`http://localhost/api/notes/${id}`, { method: "PUT", body }), context(id));
+    return PUT(
+      new Request(`http://localhost/api/notes/${id}`, { method: "PUT", body }),
+      context(id)
+    );
   }
 
   beforeEach(() => {
@@ -199,5 +202,63 @@ describe("PUT /api/notes/:id", () => {
     const response = await putNote("n1", '{"title":"New"}');
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "Failed to update note" });
+  });
+});
+
+describe("DELETE /api/notes/:id", () => {
+  function removeNote(id: string) {
+    return DELETE(
+      new Request(`http://localhost/api/notes/${id}`, { method: "DELETE" }),
+      context(id)
+    );
+  }
+
+  beforeEach(() => {
+    insertNote({ id: "n1" });
+  });
+
+  it("returns 401 when logged out and deletes nothing", async () => {
+    getSession.mockResolvedValue(null);
+
+    const response = await removeNote("n1");
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "Not logged in" });
+    expect(getNoteById("alice", "n1")).not.toBeNull();
+  });
+
+  it("deletes only the given note and returns 204 without a body", async () => {
+    insertNote({ id: "n2" });
+
+    const response = await removeNote("n1");
+    expect(response.status).toBe(204);
+    expect(response.body).toBeNull();
+    expect(getNoteById("alice", "n1")).toBeNull();
+    expect(getNoteById("alice", "n2")).not.toBeNull();
+  });
+
+  it("returns 404 for a missing note", async () => {
+    const response = await removeNote("missing");
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "Note not found" });
+  });
+
+  it("returns 404 for another user's note and does not delete it", async () => {
+    insertNote({ id: "n2", userId: "bob", isPublic: true, slug: "slug-1" });
+
+    const response = await removeNote("n2");
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "Note not found" });
+    expect(getNoteById("bob", "n2")).not.toBeNull();
+  });
+
+  it("returns 500 without internal details when the database fails", async () => {
+    vi.mocked(db.run).mockImplementationOnce(() => {
+      throw new Error("disk I/O error");
+    });
+
+    const response = await removeNote("n1");
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "Failed to delete note" });
+    expect(getNoteById("alice", "n1")).not.toBeNull();
   });
 });

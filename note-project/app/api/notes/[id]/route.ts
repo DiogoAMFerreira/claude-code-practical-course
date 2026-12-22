@@ -1,6 +1,6 @@
 import { readJsonObject } from "@/lib/json-body";
 import { validateContentJson, validateTitle } from "@/lib/note-validation";
-import { getNoteById, updateNote } from "@/lib/notes";
+import { deleteNote, getNoteById, updateNote } from "@/lib/notes";
 import { getCurrentUser } from "@/lib/session";
 
 type NoteRouteContext = {
@@ -56,5 +56,20 @@ export async function PUT(request: Request, { params }: NoteRouteContext) {
     return Response.json({ ...note, contentJson: JSON.parse(note.contentJson) });
   } catch {
     return Response.json({ error: "Failed to update note" }, { status: 500 });
+  }
+}
+
+/** Permanently deletes one of the current user's notes. */
+export async function DELETE(_request: Request, { params }: NoteRouteContext) {
+  const user = await getCurrentUser();
+  if (!user) return Response.json({ error: "Not logged in" }, { status: 401 });
+
+  const { id } = await params;
+  try {
+    if (!deleteNote(user.id, id))
+      return Response.json({ error: "Note not found" }, { status: 404 });
+    return new Response(null, { status: 204 });
+  } catch {
+    return Response.json({ error: "Failed to delete note" }, { status: 500 });
   }
 }
