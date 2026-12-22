@@ -18,11 +18,31 @@ fi
 MAX_ITERATIONS=$1
 PROGRESS_FILE="agent-progress.txt"
 PRD_FILE="prd.json"
+COMMIT_MSG_FILE=".ralph-commit-msg"
+
+count_done() {
+  grep -c '"passes": *true' "$PRD_FILE" || true
+}
+
+# Remove a message left behind by an interrupted run
+rm -f "$COMMIT_MSG_FILE"
 
 # Leftover changes are committed after each iteration, so don't mix in existing work
 if [ -n "$(git status --porcelain .)" ]; then
   echo "Error: There are uncommitted changes. Commit or stash them first:"
   git status --short .
+  exit 1
+fi
+
+# Claude's commands run in the sandbox, which may hide Node even if it works here
+echo "🔍 Checking that Node works inside Claude's sandbox..."
+node_version=$(node -v)
+sandbox_check=$(claude --dangerously-skip-permissions -p "Run this exact command once with the Bash tool: node -v && npm -v
+Reply with only its raw output. If it fails, reply with the error. Do not try anything else." 2>&1) || true
+if [[ "$sandbox_check" != *"$node_version"* ]]; then
+  echo "Error: Claude can't run Node (expected $node_version). It answered:"
+  echo "$sandbox_check"
+  echo "Check sandbox.filesystem.allowRead in ~/.claude/settings.json"
   exit 1
 fi
 
@@ -41,6 +61,9 @@ for ((iteration=1; iteration<=MAX_ITERATIONS; iteration++)); do
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   echo ""
 
+  rm -f "$COMMIT_MSG_FILE"
+  done_before=$(count_done)
+
   result=$(claude --dangerously-skip-permissions -p "@$PRD_FILE @$PROGRESS_FILE @SPEC.md @CLAUDE.md
 
 Pick ONE task from $PRD_FILE where passes=false. 
@@ -57,7 +80,9 @@ Run checks (npm run build, npm run lint, npm test, npm run test:e2e --if-present
 After each completed task:
 1. Mark passes=true in the prd.json file (for the completed task).
 2. Update $PROGRESS_FILE.
-3. Commit everything (code, prd.json and $PROGRESS_FILE) in ONE Git commit. Use a short message that describes the task. Only commit when all checks pass. Do not push.
+3. Write a short commit message that describes the task to $COMMIT_MSG_FILE. Do NOT run git yourself, this script commits for you.
+
+Only do these steps when all checks pass. If you can't finish the task, leave passes=false, don't write $COMMIT_MSG_FILE and note the problem in $PROGRESS_FILE.
 
 Work on only ONE task, then stop.
 
@@ -71,11 +96,20 @@ When ALL tasks have passes=true, output: <complete>ALL_TASKS_DONE</complete>
   echo "$result"
   echo ""
 
-  # Commit step: Claude should have committed already, this catches anything left over
+  # Commit step: runs here because the sandbox hides .git from Claude
+  done_after=$(count_done)
+  commit_msg="WIP: unfinished work from Ralph iteration $iteration"
+  if [ "$done_after" -gt "$done_before" ]; then
+    commit_msg="Complete task from Ralph iteration $iteration"
+    if [ -s "$COMMIT_MSG_FILE" ]; then
+      commit_msg=$(cat "$COMMIT_MSG_FILE")
+    fi
+  fi
+  rm -f "$COMMIT_MSG_FILE"
+
   if [ -n "$(git status --porcelain .)" ]; then
-    echo "⚠️  Uncommitted changes left, committing them as WIP. Review this commit!"
     git add -A .
-    git commit -q -m "WIP: uncommitted changes from Ralph iteration $iteration"
+    git commit -q -m "$commit_msg"
   fi
   echo "📦 Last commit: $(git log -1 --format='%h %s')"
   echo ""
@@ -86,6 +120,13 @@ When ALL tasks have passes=true, output: <complete>ALL_TASKS_DONE</complete>
     echo "✅ All tasks complete!"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     exit 0
+  fi
+
+  # Without progress the next iteration would most likely hit the same problem
+  if [ "$done_after" -le "$done_before" ]; then
+    echo "🛑 No task was finished in iteration $iteration, stopping."
+    echo "Review the output above, $PROGRESS_FILE and the last commit."
+    exit 1
   fi
 
   if [ $iteration -lt $MAX_ITERATIONS ]; then
