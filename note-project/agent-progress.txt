@@ -8,6 +8,9 @@
 - Iteration 5: same, checked again. No code changed, no new task started.
 - Iteration 6: same, checked again. No code changed, no new task started.
 - Iteration 7: same, checked again. No code changed, no new task started.
+- Iteration 8: same, checked again. No code changed, no new task started.
 - Agents cannot commit either: the sandbox hides the parent folder's .git.
-- Needs the user: give the sandbox read access to ~/.nvm and read/write access to ../.git.
+- Needs the user, in sandbox.filesystem of ~/.claude/settings.json (untested suggestion):
+  allowRead ~/.nvm and ~/Code/Courses/ClaudeCode; allowWrite ~/Code/Courses/ClaudeCode/.git.
+  Allow the whole parent folder: with only .git, git may still stop at the mount boundary.
 - Next: once both work, run the checks, set passes=true in prd.json, commit.
