@@ -83,13 +83,20 @@ export function getDb(): InstanceType<typeof Database> {
 export const db = getDb();
 
 export function query<T>(sql: string, params: unknown[] = []): T[] {
-  return getDb().prepare(sql).all(...params) as T[];
+  return getDb()
+    .prepare(sql)
+    .all(...params) as T[];
 }
 
 export function get<T>(sql: string, params: unknown[] = []): T | undefined {
-  return getDb().prepare(sql).get(...params) as T | undefined;
+  return getDb()
+    .prepare(sql)
+    .get(...params) as T | undefined;
 }
 
-export function run(sql: string, params: unknown[] = []): void {
-  getDb().prepare(sql).run(...params);
+/** Returns the number of inserted, updated or deleted rows. */
+export function run(sql: string, params: unknown[] = []): number {
+  return getDb()
+    .prepare(sql)
+    .run(...params).changes;
 }

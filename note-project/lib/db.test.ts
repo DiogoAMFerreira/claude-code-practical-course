@@ -23,3 +23,10 @@ it("is the connection used by query, get and run", () => {
   expect(query(sql)).toEqual([{ id: "u1" }]);
   expect(get(sql)).toEqual({ id: "u1" });
 });
+
+it("run returns the number of changed rows", () => {
+  run("INSERT INTO user (id, name, email) VALUES (?, ?, ?)", ["u2", "U", "u2@example.com"]);
+
+  expect(run("UPDATE user SET name = ? WHERE id = ?", ["New", "u2"])).toBe(1);
+  expect(run("DELETE FROM user WHERE id = ?", ["missing"])).toBe(0);
+});

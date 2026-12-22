@@ -104,17 +104,13 @@ export async function deleteNote(noteId: string): Promise<{ error: string } | vo
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/authenticate");
 
-  const existing = get<{ id: string }>("SELECT id FROM notes WHERE id = ? AND user_id = ?", [
-    noteId,
-    session.user.id,
-  ]);
-  if (!existing) return { error: "Note not found" };
-
+  let deleted: boolean;
   try {
-    run("DELETE FROM notes WHERE id = ? AND user_id = ?", [noteId, session.user.id]);
+    deleted = notes.deleteNote(session.user.id, noteId);
   } catch {
     return { error: "Failed to delete note" };
   }
+  if (!deleted) return { error: "Note not found" };
 
   redirect("/dashboard");
 }

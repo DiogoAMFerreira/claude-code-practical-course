@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { insertNote, resetDb } from "@/test/db";
 import {
   createNote,
+  deleteNote,
   getNoteById,
   getNoteByPublicSlug,
   getNotesByUser,
@@ -62,6 +63,25 @@ describe("updateNote", () => {
     expect(updateNote("alice", "bobs", { title: "Hacked" })).toBeNull();
     expect(updateNote("alice", "missing", { title: "New" })).toBeNull();
     expect(getNoteById("bob", "bobs")).toEqual(before);
+  });
+});
+
+describe("deleteNote", () => {
+  it("deletes only the given note and returns true", () => {
+    insertNote({ id: "n1" });
+    insertNote({ id: "n2" });
+
+    expect(deleteNote("alice", "n1")).toBe(true);
+    expect(getNotesByUser("alice").map((n) => n.id)).toEqual(["n2"]);
+    expect(deleteNote("alice", "n1")).toBe(false);
+  });
+
+  it("returns false for a missing note or another user's note and deletes nothing", () => {
+    insertNote({ id: "bobs", userId: "bob" });
+
+    expect(deleteNote("alice", "bobs")).toBe(false);
+    expect(deleteNote("alice", "missing")).toBe(false);
+    expect(getNoteById("bob", "bobs")).not.toBeNull();
   });
 });
 

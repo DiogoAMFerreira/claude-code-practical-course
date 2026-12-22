@@ -26,3 +26,11 @@
 - No UI change, so no Playwright check.
 - Next: move note deletion SQL into lib/notes.ts (run() returns nothing, see above), then slug helper
   and sharing.
+
+2026-12-22 - Move note deletion SQL into the repository - DONE
+- run() in lib/db.ts now returns the number of changed rows.
+- deleteNote(userId, noteId) in lib/notes.ts is one DELETE and returns whether a note was deleted.
+- The deleteNote action no longer checks existence first; it returns "Note not found" on false.
+- npm test (138 passed), lint (0 errors, same coverage/ warning) and build pass. No test:e2e script yet.
+- No UI change, so no Playwright check.
+- Next: public slug helper (lib/public-slug.ts), then move sharing SQL into lib/notes.ts.

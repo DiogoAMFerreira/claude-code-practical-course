@@ -77,6 +77,11 @@ export function updateNote(
   return getNoteById(userId, noteId);
 }
 
+/** Returns whether a note was deleted, which is false if the user has no such note. */
+export function deleteNote(userId: string, noteId: string): boolean {
+  return run("DELETE FROM notes WHERE id = ? AND user_id = ?", [noteId, userId]) > 0;
+}
+
 export function getNotesByUser(userId: string): Note[] {
   const rows = query<NoteRow>("SELECT * FROM notes WHERE user_id = ? ORDER BY updated_at DESC", [
     userId,
