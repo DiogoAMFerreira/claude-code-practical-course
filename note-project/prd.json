@@ -6,7 +6,7 @@
       "Create user, session, account and verification tables if missing in lib/db.ts",
       "Use the column names and types from SPEC.md section 5.1"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "database",
@@ -15,7 +15,7 @@
       "Create notes table with foreign key on user_id and UNIQUE public_slug",
       "Create indexes on user_id, public_slug and is_public"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "database",
@@ -24,7 +24,7 @@
       "Reuse one better-sqlite3 connection across hot reloads",
       "Read the file path from DB_PATH"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "database",
@@ -34,13 +34,13 @@
       "Implement getNotesByUser, getNoteById and getNoteByPublicSlug",
       "Scope private reads by user_id and public reads by is_public = 1"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "auth",
     "description": "Configure better-auth with email and password",
     "steps": ["Create lib/auth.ts, lib/auth-client.ts and app/api/auth/[...all]/route.ts"],
-    "passes": true
+    "passes": false
   },
   {
     "category": "auth",
@@ -50,13 +50,13 @@
       "Show server errors in the form",
       "Redirect to /dashboard on success and when already logged in"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "auth",
     "description": "Add logout button",
     "steps": ["Sign out and redirect to /authenticate"],
-    "passes": true
+    "passes": false
   },
   {
     "category": "auth",
@@ -64,7 +64,7 @@
     "steps": [
       "Redirect logged-out users from /dashboard, /notes/new, /notes/[id] and /notes/[id]/edit"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "notes",
@@ -74,7 +74,7 @@
       "Default the title to 'Untitled note'",
       "Prevent duplicate notes on double click"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "notes",
@@ -83,7 +83,7 @@
       "Show title, last updated date and shared status, newest first",
       "Show a message when there are no notes"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "notes",
@@ -92,7 +92,7 @@
       "Render TipTap JSON as React elements, allowing only safe link protocols",
       "Return 404 for missing notes and notes of other users"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "notes",
@@ -101,7 +101,7 @@
       "Load title and content into the editor on /notes/[id]/edit",
       "Save changes and update updated_at"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "notes",
@@ -110,7 +110,7 @@
       "Ask for confirmation in a dialog",
       "Hard delete the note and redirect to /dashboard"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "editor",
@@ -119,7 +119,7 @@
       "Support bold, italic, H1-H3, paragraph, bullet list, inline code, code block and horizontal rule",
       "Highlight the active formats"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "sharing",
@@ -128,19 +128,19 @@
       "Generate a random public slug when enabled and clear it when disabled",
       "Show the public URL with a copy button"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "sharing",
     "description": "Show public notes on /p/[slug]",
     "steps": ["Render the note read-only without login", "Return 404 when the note is not shared"],
-    "passes": true
+    "passes": false
   },
   {
     "category": "ui",
     "description": "Build landing page",
     "steps": ["Show sign up and log in links, or a dashboard link when logged in"],
-    "passes": true
+    "passes": false
   },
   {
     "category": "testing",
@@ -149,7 +149,7 @@
       "Run logic tests in Node with in-memory SQLite",
       "Run component and page tests in jsdom"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "category": "database",
