@@ -260,3 +260,12 @@
 - npm test (230 passed), lint (0 problems), build (run by test:e2e) and test:e2e (9 passed) pass.
 - Playwright MCP cannot reach a server in the sandbox; checked with the E2E test and a screenshot instead.
 - Next: failed clipboard access in ShareToggle, then DeleteNoteButton, note forms, AuthForm and logout.
+
+2026-12-22 - Recover from failed clipboard access in ShareToggle - DONE
+- handleCopy catches a rejected writeText and a missing navigator.clipboard (insecure origins), and shows
+  "Could not copy the link. Please copy the URL manually." in the existing role="alert" message.
+- The next copy or toggle clears the message. The URL stays visible in the read-only field.
+- npm test (232 passed), lint (0 problems), build (run by test:e2e) and test:e2e (9 permanent tests) pass.
+- Playwright MCP cannot reach a server in the sandbox. Checked with a temporary E2E spec and a screenshot
+  instead (both deleted): message shown without a clipboard, no page errors.
+- Next: failed requests in DeleteNoteButton, then note forms, AuthForm and logout.

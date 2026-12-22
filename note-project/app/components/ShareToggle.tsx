@@ -40,9 +40,16 @@ export default function ShareToggle({ noteId, initialIsPublic, initialSlug }: Sh
   async function handleCopy() {
     if (!slug) return;
     const url = `${window.location.origin}/p/${slug}`;
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setError("");
+    try {
+      // navigator.clipboard is undefined on insecure origins, which also ends up in the catch block.
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setError("Could not copy the link. Please copy the URL manually.");
+    }
   }
 
   const publicUrl = slug

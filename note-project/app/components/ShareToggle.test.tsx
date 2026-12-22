@@ -76,4 +76,33 @@ describe("ShareToggle", () => {
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/p/abc`);
     expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
   });
+
+  it("asks to copy the URL manually when copying fails, and can be retried", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(
+      new DOMException("Write permission denied.", "NotAllowedError"),
+    );
+    render(<ShareToggle noteId="n1" initialIsPublic initialSlug="abc" />);
+
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Please copy the URL manually");
+    expect(url()).toHaveValue(`${window.location.origin}/p/abc`);
+
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
+  });
+
+  it("asks to copy the URL manually when the clipboard is unavailable", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(undefined as unknown as Clipboard);
+    render(<ShareToggle noteId="n1" initialIsPublic initialSlug="abc" />);
+
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Please copy the URL manually");
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+  });
 });
