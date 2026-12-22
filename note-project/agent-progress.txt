@@ -339,3 +339,19 @@
   and a screenshot at 375px instead (deleted).
 - All reliability tasks are done.
 - Next: the header tasks (links when logged out first), then data-theme dark mode.
+
+2026-12-22 - Show login and sign up links in the header when logged out - DONE
+- Header shows "Log in" and "Sign up" links (nav labelled "Account") without a session, and the app name
+  links to / when logged out and to /dashboard when logged in. The logged-in header is otherwise unchanged.
+- No page shows the logged-out header yet; the landing and authentication page tasks will add it.
+- Both of those pages already have links with the same names: e2e/landing.spec.ts and maybe
+  e2e/auth.spec.ts must then scope their locators (e.g. to main), or they match two links.
+- New app/components/Header.test.tsx mocks lib/session and renders the result of await Header().
+- npm test (244 passed), lint (0 problems), build (run by test:e2e) and test:e2e (15 passed) pass.
+- Open problem, not caused by this task: one of three test:e2e runs failed in the build with "SqliteError:
+  database is locked" and passed when run again. Likely cause: the build workers all open the new, empty
+  database at once, and lib/db.ts switches it to WAL and creates the tables on import. Not fixed.
+- Playwright MCP not used (earlier runs: it cannot reach a server in the sandbox). Checked with a temporary
+  page and E2E spec at 375px instead (deleted): links, logged-in header, no console errors. The dark mode
+  screenshot was taken during the color transition, so the final dark colors were not checked by eye.
+- Next: the header on the landing page and the authentication page, then data-theme dark mode.
